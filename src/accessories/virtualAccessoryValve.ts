@@ -138,14 +138,19 @@ export class Valve extends Accessory {
     // Valve was turned off: turn off timer
     if (Active === Valve.INACTIVE) {
       this.durationTimer.stop();
+      this.updateRemainingDuration(0);
     }
     // Valve was turned on: try to start timer
     if (Active === Valve.ACTIVE && this.accessoryConfiguration.valve.duration.toSeconds() > 0) {
       this.durationTimer.start(
         () => {
           this.updateActive(Valve.INACTIVE);
+          this.updateInUse(Valve.NOT_IN_USE);
+          this.updateRemainingDuration(0);
+          this.saveState();
         },
       );
+      this.updateRemainingDuration(this.durationTimer.getRemainingDuration());
     }
   }
 
