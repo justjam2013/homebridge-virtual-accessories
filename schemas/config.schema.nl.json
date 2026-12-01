@@ -954,7 +954,54 @@
             },
             "windowCovering": {
               "title": "Raam Afsluiting (Rolluiken, jaloeziën)",
-              "$ref": "#/$defs/doorAndWindowAccessory",
+              "type": "object",
+              "properties": {
+                "defaultState": {
+                  "title": "Standaard Status *",
+                  "type": "string",
+                  "oneOf": [
+                    { "title": "Gesloten", "enum": ["closed"] },
+                    { "title": "Open", "enum": ["open"] }
+                  ]
+                },
+                "transitionDuration": {
+                  "title": "Looptijd",
+                  "description": "Open & gesloten looptijd in seconden (standaard: 3 seconden)",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 60
+                },
+                "hasHorizontalTilt": {
+                  "title": "Horizontale Kanteling",
+                  "description": "Jaloezieën hebben verstelbare horizontale lamellen",
+                  "type": "boolean"
+                },
+                "defaultHorizontalTiltAngle": {
+                  "title": "Standaard Horizontale Kantelhoek",
+                  "description": "Kantelhoek in graden, van -90 tot 90 (standaard: 0)",
+                  "type": "integer",
+                  "minimum": -90,
+                  "maximum": 90,
+                  "condition": {
+                    "functionBody": "return model.devices[arrayIndices].windowCovering && model.devices[arrayIndices].windowCovering.hasHorizontalTilt === true;"
+                  }
+                },
+                "hasVerticalTilt": {
+                  "title": "Verticale Kanteling",
+                  "description": "Jaloezieën hebben verstelbare verticale lamellen",
+                  "type": "boolean"
+                },
+                "defaultVerticalTiltAngle": {
+                  "title": "Standaard Verticale Kantelhoek",
+                  "description": "Kantelhoek in graden, van -90 tot 90 (standaard: 0)",
+                  "type": "integer",
+                  "minimum": -90,
+                  "maximum": 90,
+                  "condition": {
+                    "functionBody": "return model.devices[arrayIndices].windowCovering && model.devices[arrayIndices].windowCovering.hasVerticalTilt === true;"
+                  }
+                }
+              },
               "condition": {
                 "functionBody": "return model.devices[arrayIndices].accessoryType === 'windowcovering';"
               }

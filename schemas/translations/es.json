@@ -223,5 +223,12 @@
   "KAJPLATS - E26/E27 - White (1055/1100/1160 lumen)": "KAJPLATS - E26/E27 - White (1055/1100/1160 lumen)",
   "KAJPLATS - E26/E27 - White (1520/1521/1600 lumen)": "KAJPLATS - E26/E27 - White (1520/1521/1600 lumen)",
   "Note: You can change the accessory order by dragging them to a new location in the list. Click the 'Save' button to update the configuration.": "Nota: Puedes cambiar el orden de los accesorios arrastrándolos a una nueva ubicación en la lista. Haz clic en el botón «Guardar» para actualizar la configuración.",
-  "Platform": "Plataforma"
+  "Platform": "Plataforma",
+  "Horizontal Tilt": "Inclinación Horizontal",
+  "Blinds have adjustable horizontal slats": "Las persianas tienen lamas horizontales ajustables",
+  "Default Horizontal Tilt Angle": "Ángulo de Inclinación Horizontal Predeterminado",
+  "Vertical Tilt": "Inclinación Vertical",
+  "Blinds have adjustable vertical slats": "Las persianas tienen lamas verticales ajustables",
+  "Default Vertical Tilt Angle": "Ángulo de Inclinación Vertical Predeterminado",
+  "Tilt angle in degrees, from -90 to 90 (default: 0)": "Ángulo de inclinación en grados, de -90 a 90 (predeterminado: 0)"
 }

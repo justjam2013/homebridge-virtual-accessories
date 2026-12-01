@@ -954,7 +954,54 @@
             },
             "windowCovering": {
               "title": "Window Covering",
-              "$ref": "#/$defs/doorAndWindowAccessory",
+              "type": "object",
+              "properties": {
+                "defaultState": {
+                  "title": "Default State *",
+                  "type": "string",
+                  "oneOf": [
+                    { "title": "Closed", "enum": ["closed"] },
+                    { "title": "Open", "enum": ["open"] }
+                  ]
+                },
+                "transitionDuration": {
+                  "title": "Transition Duration",
+                  "description": "Open & close transition duration in seconds (default: 3 seconds)",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 60
+                },
+                "hasHorizontalTilt": {
+                  "title": "Horizontal Tilt",
+                  "description": "Blinds have adjustable horizontal slats",
+                  "type": "boolean"
+                },
+                "defaultHorizontalTiltAngle": {
+                  "title": "Default Horizontal Tilt Angle",
+                  "description": "Tilt angle in degrees, from -90 to 90 (default: 0)",
+                  "type": "integer",
+                  "minimum": -90,
+                  "maximum": 90,
+                  "condition": {
+                    "functionBody": "return model.devices[arrayIndices].windowCovering && model.devices[arrayIndices].windowCovering.hasHorizontalTilt === true;"
+                  }
+                },
+                "hasVerticalTilt": {
+                  "title": "Vertical Tilt",
+                  "description": "Blinds have adjustable vertical slats",
+                  "type": "boolean"
+                },
+                "defaultVerticalTiltAngle": {
+                  "title": "Default Vertical Tilt Angle",
+                  "description": "Tilt angle in degrees, from -90 to 90 (default: 0)",
+                  "type": "integer",
+                  "minimum": -90,
+                  "maximum": 90,
+                  "condition": {
+                    "functionBody": "return model.devices[arrayIndices].windowCovering && model.devices[arrayIndices].windowCovering.hasVerticalTilt === true;"
+                  }
+                }
+              },
               "condition": {
                 "functionBody": "return model.devices[arrayIndices].accessoryType === 'windowcovering';"
               }

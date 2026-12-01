@@ -954,7 +954,54 @@
             },
             "windowCovering": {
               "title": "Cortina/Persiana",
-              "$ref": "#/$defs/doorAndWindowAccessory",
+              "type": "object",
+              "properties": {
+                "defaultState": {
+                  "title": "Estado Predeterminado *",
+                  "type": "string",
+                  "oneOf": [
+                    { "title": "Cerrado", "enum": ["closed"] },
+                    { "title": "Abierto", "enum": ["open"] }
+                  ]
+                },
+                "transitionDuration": {
+                  "title": "Duración de la Transición",
+                  "description": "Duración de la transición de apertura y cierre en segundos (predeterminado: 3 segundos)",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 60
+                },
+                "hasHorizontalTilt": {
+                  "title": "Inclinación Horizontal",
+                  "description": "Las persianas tienen lamas horizontales ajustables",
+                  "type": "boolean"
+                },
+                "defaultHorizontalTiltAngle": {
+                  "title": "Ángulo de Inclinación Horizontal Predeterminado",
+                  "description": "Ángulo de inclinación en grados, de -90 a 90 (predeterminado: 0)",
+                  "type": "integer",
+                  "minimum": -90,
+                  "maximum": 90,
+                  "condition": {
+                    "functionBody": "return model.devices[arrayIndices].windowCovering && model.devices[arrayIndices].windowCovering.hasHorizontalTilt === true;"
+                  }
+                },
+                "hasVerticalTilt": {
+                  "title": "Inclinación Vertical",
+                  "description": "Las persianas tienen lamas verticales ajustables",
+                  "type": "boolean"
+                },
+                "defaultVerticalTiltAngle": {
+                  "title": "Ángulo de Inclinación Vertical Predeterminado",
+                  "description": "Ángulo de inclinación en grados, de -90 a 90 (predeterminado: 0)",
+                  "type": "integer",
+                  "minimum": -90,
+                  "maximum": 90,
+                  "condition": {
+                    "functionBody": "return model.devices[arrayIndices].windowCovering && model.devices[arrayIndices].windowCovering.hasVerticalTilt === true;"
+                  }
+                }
+              },
               "condition": {
                 "functionBody": "return model.devices[arrayIndices].accessoryType === 'windowcovering';"
               }
