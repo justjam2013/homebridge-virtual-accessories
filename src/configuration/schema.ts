@@ -18,6 +18,7 @@ export class AccessoryType {
   static SecuritySystem: string = 'securitysystem';
   static SensorBinary: string = 'sensor';
   static SensorMeasurement: string = 'measurement';
+  static Slats: string = 'slats';
   static Speaker: string = 'speaker';
   static Switch: string = 'switch';
   static Television: string = 'television';
@@ -212,6 +213,28 @@ export class ValveType {
   static Waterfaucet: string = 'waterfaucet';
 
   static Types: string[] = [ ValveType.Generic, ValveType.Irrigation, ValveType.Showerhead, ValveType.Waterfaucet ];
+}
+
+/**
+ * 
+ */
+export class SlatType {
+
+  static Horizontal: string = 'horizontal';
+  static Vertical: string = 'vertical';
+
+  static Types: string[] = [ SlatType.Horizontal, SlatType.Vertical ];
+}
+
+/**
+ * 
+ */
+export class SlatSwingMode {
+
+  static Disabled: string = 'disabled';
+  static Enabled: string = 'enabled';
+
+  static Modes: string[] = [ SlatSwingMode.Disabled, SlatSwingMode.Enabled ];
 }
 
 /**

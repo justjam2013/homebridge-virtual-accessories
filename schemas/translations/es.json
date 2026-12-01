@@ -230,5 +230,12 @@
   "Vertical Tilt": "Inclinación Vertical",
   "Blinds have adjustable vertical slats": "Las persianas tienen lamas verticales ajustables",
   "Default Vertical Tilt Angle": "Ángulo de Inclinación Vertical Predeterminado",
-  "Tilt angle in degrees, from -90 to 90 (default: 0)": "Ángulo de inclinación en grados, de -90 a 90 (predeterminado: 0)"
+  "Tilt angle in degrees, from -90 to 90 (default: 0)": "Ángulo de inclinación en grados, de -90 a 90 (predeterminado: 0)",
+  "Slats": "Lamas",
+  "Slat Type *": "Tipo de Lama *",
+  "Horizontal": "Horizontal",
+  "Vertical": "Vertical",
+  "Default Swing Mode": "Modo de Oscilación Predeterminado",
+  "Disabled": "Deshabilitado",
+  "Default Tilt Angle": "Ángulo de Inclinación Predeterminado"
 }
