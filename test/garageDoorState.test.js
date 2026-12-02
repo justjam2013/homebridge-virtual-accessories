@@ -61,7 +61,7 @@ for (const [defaultState, state] of [['open', OPEN], ['closed', CLOSED]]) {
 }
 
 test('opening and closing persist their destination before completion', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval'] });
+  t.mock.timers.enable({ apis: ['Date', 'setInterval'] });
   const fixture = garage(t);
   const door = fixture.create();
   await door.setTargetDoorStateHandler(OPEN);
@@ -84,7 +84,7 @@ test('opening and closing persist their destination before completion', async (t
 });
 
 test('obstruction saves the reversal before restart and a blocked HomeKit close retains OPEN', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval'] });
+  t.mock.timers.enable({ apis: ['Date', 'setInterval'] });
   const fixture = garage(t, 'open');
   const door = fixture.create();
   await door.setTargetDoorStateHandler(CLOSED);
@@ -108,7 +108,7 @@ test('obstruction saves the reversal before restart and a blocked HomeKit close 
 
 for (const [defaultState, initial, target] of [['closed', CLOSED, OPEN], ['open', OPEN, CLOSED]]) {
   test(`obstruction updates on a stopped door retain its effective ${defaultState} target`, async (t) => {
-    t.mock.timers.enable({ apis: ['setInterval'] });
+    t.mock.timers.enable({ apis: ['Date', 'setInterval'] });
     const fixture = garage(t, defaultState);
     const door = fixture.create();
     await door.setTargetDoorStateHandler(target);
@@ -124,7 +124,7 @@ for (const [defaultState, initial, target] of [['closed', CLOSED, OPEN], ['open'
 }
 
 test('non-stateful garage does not retain obstruction or completed movement', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval'] });
+  t.mock.timers.enable({ apis: ['Date', 'setInterval'] });
   const fixture = garage(t, 'closed', false);
   const door = fixture.create();
   await door.setTargetDoorStateHandler(OPEN);
@@ -146,7 +146,7 @@ test('rejected obstruction updates do not overwrite garage state', (t) => {
 });
 
 test('reversal from an initially closed door persists OPEN immediately', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval'] });
+  t.mock.timers.enable({ apis: ['Date', 'setInterval'] });
   const fixture = garage(t);
   const door = fixture.create();
   await door.setTargetDoorStateHandler(OPEN);
@@ -162,7 +162,7 @@ test('reversal from an initially closed door persists OPEN immediately', async (
 });
 
 test('blocked close while opening preserves the OPEN destination and running timer', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval'] });
+  t.mock.timers.enable({ apis: ['Date', 'setInterval'] });
   const fixture = garage(t);
   const door = fixture.create();
   const target = door.service.getCharacteristic(hap.Characteristic.TargetDoorState);
