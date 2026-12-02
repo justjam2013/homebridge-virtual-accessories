@@ -596,8 +596,6 @@ These are example configurations of the virtual accessories and provided for ref
 
 ### Thermostat
 
-Set `thermostat.muteLogging` to `true` to move routine Thermostat messages to the Homebridge debug log. The setting is optional and defaults to `false`.
-
 ```json
 {
     "name": "Virtual Accessories Platform",
@@ -1022,8 +1020,6 @@ Virtual Accessories For Homebridge includes a webhook service to update accessor
 
 > [!NOTE]
 > If your environment does not allow you to modify the body of the POST request, check the [Webhook server requests using query parameters](https://github.com/justjam2013/homebridge-virtual-accessories/wiki/Webhook-server-requests-using-query-parameters) wiki page for details on using a custom workaround.
-
-Successful webhook updates are logged at debug level.
 
 ### Enable webhook service
 

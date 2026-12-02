@@ -10,12 +10,12 @@ import { Utils } from '../../utils/utils.js';
  * 
  */
 export class ThermostatConfiguration implements Validatable {
-  muteLogging: boolean = false;
   temperatureDisplayUnits!: string;
   heatingThresholdCelsius!: number;
   coolingThresholdCelsius!: number;
   heatingThresholdFahrenheit!: number;
   coolingThresholdFahrenheit!: number;
+  muteLogging: boolean = false;
 
   // HomeKit units: ºC
   heatingThreshold: number | undefined;
