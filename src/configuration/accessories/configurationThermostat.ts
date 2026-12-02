@@ -10,6 +10,7 @@ import { Utils } from '../../utils/utils.js';
  * 
  */
 export class ThermostatConfiguration implements Validatable {
+  muteLogging: boolean = false;
   temperatureDisplayUnits!: string;
   heatingThresholdCelsius!: number;
   coolingThresholdCelsius!: number;

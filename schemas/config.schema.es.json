@@ -817,6 +817,12 @@
               "title": "Termostato",
               "type": "object",
               "properties": {
+                "muteLogging": {
+                  "title": "Silenciar Registro",
+                  "description": "La información del registro solo será visible al ejecutar en modo depuración",
+                  "type": "boolean",
+                  "default": false
+                },
                 "temperatureDisplayUnits": {
                   "title": "Unidades de Visualización de Temperatura *",
                   "type": "string",

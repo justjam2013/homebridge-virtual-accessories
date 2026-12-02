@@ -15,10 +15,10 @@ import { HumiditySensor } from '../dist/sensors/virtualSensorHumidity.js';
 const C = hap.Characteristic;
 const id = 'AbC-09';
 
-async function fixture(t, AccessoryClass, config) {
+async function fixture(t, AccessoryClass, config, log = { info() {}, error() {}, debug() {} }) {
   const persistence = persistedAccessory(t, AccessoryClass, { accessoryID: id, ...config });
   const accessory = persistence.create();
-  const webhook = new WebhookServer({ info() {}, error() {}, debug() {} }, 0);
+  const webhook = new WebhookServer(log, 0);
   webhook.addAccessory(accessory);
   const server = webhook.server.listen(0, '127.0.0.1');
   t.after(() => new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve())));
@@ -29,7 +29,9 @@ async function fixture(t, AccessoryClass, config) {
     value: characteristic => accessory.service.getCharacteristic(characteristic).value,
     async request(path, options, status = 200) {
       const response = await fetch(`http://127.0.0.1:${server.address().port}${path}`, { method: 'POST', ...options });
-      assert.equal(response.status, status, await response.text());
+      const body = await response.text();
+      assert.equal(response.status, status, body);
+      return body;
     },
   };
 }
@@ -39,6 +41,24 @@ const form = fields => ({
   headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ id, ...fields }).toString(),
 });
 const query = { headers: { 'Use-Query-Params': 'true' } };
+
+test('webhook updates log success at debug, setup at info, and rejected requests at error', async (t) => {
+  const log = { info: t.mock.fn(), debug: t.mock.fn(), error: t.mock.fn() };
+  const f = await fixture(t, TemperatureSensor, { accessoryType: 'measurement' }, log);
+  const messages = method => method.mock.calls.map(call => call.arguments[0]);
+  const success = await f.request('/temperature', json({ value: 23.5 }));
+  assert.equal(success, `Set accessory with id: ${id} to value: 23.5`);
+  assert.equal(messages(log.debug).filter(message => message.endsWith(success)).length, 1);
+  assert.ok(!messages(log.info).some(message => message.endsWith(success)));
+  assert.ok(messages(log.info).some(message => message.endsWith('Setting up route: /temperature')));
+  assert.ok(messages(log.info).some(message => message.includes('Added accessory')));
+  assert.equal(log.error.mock.callCount(), 0);
+
+  const rejection = await f.request('/temperature', json({ value: 'invalid' }), 400);
+  assert.ok(messages(log.error).some(message => message.endsWith(rejection)));
+  assert.equal(messages(log.debug).filter(message => message.includes('Set accessory with id:')).length, 1);
+  assert.equal(f.value(C.CurrentTemperature), 23.5);
+});
 
 test('HTTP temperature and humidity updates reach HomeKit, including zero and percentage boundaries', async (t) => {
   const temperature = await fixture(t, TemperatureSensor, { accessoryType: 'measurement' });

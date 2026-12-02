@@ -817,6 +817,12 @@
               "title": "Thermostat",
               "type": "object",
               "properties": {
+                "muteLogging": {
+                  "title": "Mute Logging",
+                  "description": "Log information will only be visible when running in debug mode",
+                  "type": "boolean",
+                  "default": false
+                },
                 "temperatureDisplayUnits": {
                   "title": "Temperature Display Units *",
                   "type": "string",

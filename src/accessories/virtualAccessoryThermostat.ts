@@ -24,6 +24,7 @@ abstract class StorageKeys {
  * HeaterCooler - Accessory implementation
  */
 export class Thermostat extends Accessory implements UpdatableMeasurementSensor {
+  private readonly muteLogging: boolean;
 
   constructor(
     platform: VirtualAccessoriesPlatform,
@@ -31,6 +32,8 @@ export class Thermostat extends Accessory implements UpdatableMeasurementSensor 
     accessoryConfiguration: AccessoryConfiguration,
   ) {
     super(platform, accessory, accessoryConfiguration, ServiceType.Thermostat);
+
+    this.muteLogging = this.accessoryConfiguration.thermostat.muteLogging;
 
     // HomeKit units are in celsius
     const CurrentHeatingCoolingState: number = Thermostat.OFF;
@@ -142,7 +145,7 @@ export class Thermostat extends Accessory implements UpdatableMeasurementSensor 
   async setTargetHeatingCoolingStateHandler(value: CharacteristicValue) {
     let TargetHeatingCoolingState: number = value as number;
     TargetHeatingCoolingState = this.updateTargetHeatingCoolingState(TargetHeatingCoolingState);
-    this.log.info(`[${this.accessoryName}] Setting Target Heating Cooling State: ${Thermostat.getHeatingCoolingStateName(TargetHeatingCoolingState)}`);
+    this.log.info(`[${this.accessoryName}] Setting Target Heating Cooling State: ${Thermostat.getHeatingCoolingStateName(TargetHeatingCoolingState)}`, this.muteLogging);
 
     this.refreshAccessoryOperationalCondition();
   }
@@ -168,7 +171,7 @@ export class Thermostat extends Accessory implements UpdatableMeasurementSensor 
   async setTargetTemperatureHandler(value: CharacteristicValue) {
     let TargetTemperature: number = value as number;
     TargetTemperature = this.updateTargetTemperature(TargetTemperature);
-    this.log.info(`[${this.accessoryName}] Setting Target Temperature: ${this.displayTemperature(TargetTemperature)}${this.getDegreeUnits()}`);
+    this.log.info(`[${this.accessoryName}] Setting Target Temperature: ${this.displayTemperature(TargetTemperature)}${this.getDegreeUnits()}`, this.muteLogging);
 
     this.refreshAccessoryOperationalCondition();
   }
@@ -185,7 +188,7 @@ export class Thermostat extends Accessory implements UpdatableMeasurementSensor 
   async setTemperatureDisplayUnitsHandler(value: CharacteristicValue) {
     let TemperatureDisplayUnits: number = value as number;
     TemperatureDisplayUnits = this.updateTemperatureDisplayUnits(TemperatureDisplayUnits);
-    this.log.info(`[${this.accessoryName}] Setting Temperature Display Units: ${Thermostat.getTemperatureDisplayUnitsName(TemperatureDisplayUnits)}`);
+    this.log.info(`[${this.accessoryName}] Setting Temperature Display Units: ${Thermostat.getTemperatureDisplayUnitsName(TemperatureDisplayUnits)}`, this.muteLogging);
 
     this.saveState();
   }
@@ -202,7 +205,7 @@ export class Thermostat extends Accessory implements UpdatableMeasurementSensor 
   async setCoolingThresholdTemperatureHandler(value: CharacteristicValue) {
     let CoolingThresholdTemperature: number = value as number;
     CoolingThresholdTemperature = this.updateCoolingThresholdTemperature(CoolingThresholdTemperature);
-    this.log.info(`[${this.accessoryName}] Setting Cooling Threshold Temperature: ${this.displayTemperature(CoolingThresholdTemperature)}${this.getDegreeUnits()}`);
+    this.log.info(`[${this.accessoryName}] Setting Cooling Threshold Temperature: ${this.displayTemperature(CoolingThresholdTemperature)}${this.getDegreeUnits()}`, this.muteLogging);
 
     this.refreshAccessoryOperationalCondition();
   }
@@ -219,7 +222,7 @@ export class Thermostat extends Accessory implements UpdatableMeasurementSensor 
   async setHeatingThresholdTemperatureHandler(value: CharacteristicValue) {
     let HeatingThresholdTemperature: number = value as number;
     HeatingThresholdTemperature = this.updateHeatingThresholdTemperature(HeatingThresholdTemperature);
-    this.log.info(`[${this.accessoryName}] Setting Heating Threshold Temperature: ${this.displayTemperature(HeatingThresholdTemperature)}${this.getDegreeUnits()}`);
+    this.log.info(`[${this.accessoryName}] Setting Heating Threshold Temperature: ${this.displayTemperature(HeatingThresholdTemperature)}${this.getDegreeUnits()}`, this.muteLogging);
 
     this.refreshAccessoryOperationalCondition();
   }
@@ -283,7 +286,7 @@ export class Thermostat extends Accessory implements UpdatableMeasurementSensor 
     }
 
     CurrentHeatingCoolingState = this.updateCurrentHeatingCoolingState(CurrentHeatingCoolingState);
-    this.log.info(`[${this.accessoryName}] Setting Current Heating Cooling State: ${Thermostat.getHeatingCoolingStateName(CurrentHeatingCoolingState)}`);
+    this.log.info(`[${this.accessoryName}] Setting Current Heating Cooling State: ${Thermostat.getHeatingCoolingStateName(CurrentHeatingCoolingState)}`, this.muteLogging);
 
     this.saveState();
   }
@@ -329,7 +332,7 @@ export class Thermostat extends Accessory implements UpdatableMeasurementSensor 
 
       let CurrentTemperature: number = this.toCelsius(value);
       CurrentTemperature = this.updateCurrentTemperature(CurrentTemperature);
-      this.log.info(`[${this.accessoryName}] Setting Current Temperature: ${this.displayTemperature(CurrentTemperature)}${this.getDegreeUnits()}`);
+      this.log.info(`[${this.accessoryName}] Setting Current Temperature: ${this.displayTemperature(CurrentTemperature)}${this.getDegreeUnits()}`, this.muteLogging);
 
       this.refreshAccessoryOperationalCondition();
     }

@@ -817,6 +817,12 @@
               "title": "Thermostaat",
               "type": "object",
               "properties": {
+                "muteLogging": {
+                  "title": "Logging uitschakelen",
+                  "description": "Loggegevens zijn alleen zichtbaar wanneer men in de debugmodus is",
+                  "type": "boolean",
+                  "default": false
+                },
                 "temperatureDisplayUnits": {
                   "title": "Eenheid voor temperatuurweergave *",
                   "type": "string",

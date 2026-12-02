@@ -594,6 +594,30 @@ These are example configurations of the virtual accessories and provided for ref
 > A Television is an external accessory and must be added separately to the Home app. Follow the instructions below in the
 > [Adding an external accessory in the Home app](#adding-an-external-accessory-in-the-home-app) section to finish setting it up.
 
+### Thermostat
+
+Set `thermostat.muteLogging` to `true` to move routine Thermostat messages to the Homebridge debug log. The setting is optional and defaults to `false`.
+
+```json
+{
+    "name": "Virtual Accessories Platform",
+    "devices": [
+        {
+            "accessoryID": "1234567",
+            "accessoryName": "My Thermostat",
+            "accessoryType": "thermostat",
+            "thermostat": {
+                "temperatureDisplayUnits": "celsius",
+                "heatingThresholdCelsius": 18,
+                "coolingThresholdCelsius": 27,
+                "muteLogging": false
+            }
+        }
+    ],
+    "platform": "VirtualAccessoriesForHomebridge"
+}
+```
+
 ### Valve
 
 ```json
@@ -998,6 +1022,8 @@ Virtual Accessories For Homebridge includes a webhook service to update accessor
 
 > [!NOTE]
 > If your environment does not allow you to modify the body of the POST request, check the [Webhook server requests using query parameters](https://github.com/justjam2013/homebridge-virtual-accessories/wiki/Webhook-server-requests-using-query-parameters) wiki page for details on using a custom workaround.
+
+Successful webhook updates are logged at debug level.
 
 ### Enable webhook service
 

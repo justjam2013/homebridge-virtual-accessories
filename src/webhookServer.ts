@@ -434,7 +434,7 @@ export class WebhookServer {
             value.toString() :
             JSON.stringify(value);
         const message: string = `Set accessory with id: ${accessoryId} to value: ${msgValue}`;
-        this.log.info(`[${this.serverName}] ${message}`);
+        this.log.debug(`[${this.serverName}] ${message}`);
         response.status(HttpResponse.Ok).send(`${message}`);
       }
       catch (error) {
