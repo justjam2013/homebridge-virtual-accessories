@@ -27,7 +27,7 @@ export class Timer {
 
   private isRunning: boolean = false;
   private runtime: number = 0;
-  private remainingDurationMillis: number = 0;
+  private deadline: number | null = null;
 
   private logDebugCountdown: boolean = false;
 
@@ -100,6 +100,20 @@ export class Timer {
     oneOffDuration?: number,
     updateIntervalMillis?: number,
   ): void {
+    this.startWithDeadline(callback, oneOffDuration, updateIntervalMillis);
+  }
+
+  /** Resume a previously persisted absolute deadline in epoch milliseconds. */
+  startAtDeadline(callback: () => void, deadline: number, updateIntervalMillis?: number): void {
+    this.startWithDeadline(callback, (deadline - Date.now()) / 1000, updateIntervalMillis, deadline);
+  }
+
+  private startWithDeadline(
+    callback: () => void,
+    oneOffDuration?: number,
+    updateIntervalMillis?: number,
+    deadline?: number,
+  ): void {
     if (this.isRunning && !this.timerIsResettable) {
       return;
     }
@@ -118,20 +132,20 @@ export class Timer {
     }
 
     if (this.runtime > 0) {
-      this.remainingDurationMillis = this.runtime * 1000;
+      this.deadline = deadline ?? Date.now() + this.runtime * 1000;
       this.log.debug(`[${this.accessoryName} Timer] Start - Duration: ${this.runtime} seconds`);
 
       this.id = setInterval(() => {
         if (shutdownSignal.isShuttingDown) {return;}
 
-        this.remainingDurationMillis -= this.updateIntervalMillis;
+        const remainingDurationMillis = this.getRemainingDurationMillis();
 
         // We don't want this flooding the debug logs
-        if (this.logDebugCountdown && this.remainingDurationMillis % 1000 === 0) {
-          this.log.debug(`[${this.accessoryName} Timer] Remaining Duration: ${this.remainingDurationMillis} seconds`);
+        if (this.logDebugCountdown && remainingDurationMillis % 1000 === 0) {
+          this.log.debug(`[${this.accessoryName} Timer] Remaining Duration: ${remainingDurationMillis} milliseconds`);
         }
 
-        if (this.remainingDurationMillis <= 0) {
+        if (remainingDurationMillis <= 0) {
           this.stop();
           callback();
         }
@@ -151,7 +165,7 @@ export class Timer {
 
     this.isRunning = false;
     this.runtime = 0;
-    this.remainingDurationMillis = 0;
+    this.deadline = null;
     this.updateIntervalMillis = this.oneSecond;
 
     this.logDebugCountdown = false;
@@ -229,14 +243,19 @@ export class Timer {
    * Returns remaining duration in seconds
    */
   getRemainingDuration(): number {
-    return Math.ceil(this.remainingDurationMillis / 1000);
+    return Math.ceil(this.getRemainingDurationMillis() / 1000);
   }
 
   /**
    * Returns remaining duration in milliseconds
    */
   getRemainingDurationMillis(): number {
-    return this.remainingDurationMillis;
+    return this.deadline === null ? 0 : Math.max(0, this.deadline - Date.now());
+  }
+
+  /** Absolute expiration time in epoch milliseconds, or null when stopped. */
+  getDeadline(): number | null {
+    return this.deadline;
   }
 
   isTimerRunning(): boolean {

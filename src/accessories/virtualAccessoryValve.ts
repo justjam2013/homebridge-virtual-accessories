@@ -3,14 +3,14 @@ import type { CharacteristicValue, PlatformAccessory } from 'homebridge';
 import { CharacteristicType, ServiceType, VirtualAccessoriesPlatform } from '../platform.js';
 import { AccessoryConfiguration } from '../configuration/configurationAccessory.js';
 import { Accessory } from './accessory.js';
+import { Timer } from '../utils/timer.js';
 
 /**
  * Valve - Accessory implementation
  */
 export class Valve extends Accessory {
 
-  private timer?: ReturnType<typeof setTimeout>;
-  private deadline: number | null = null;
+  private durationTimer: Timer;
 
   private readonly stateStorageKey: string = 'ValveActive';
   private readonly deadlineStorageKey: string = 'ValveDeadline';
@@ -28,6 +28,7 @@ export class Valve extends Accessory {
     let InUse: number = Valve.NOT_IN_USE;
     let SetDuration: number = 0;
     let RemainingDuration: number = 0;
+    this.durationTimer = new Timer(this.accessoryName, this.log, false);
 
     switch(this.accessoryConfiguration.valve.type) {
     case 'generic':
@@ -62,9 +63,9 @@ export class Valve extends Accessory {
       if (state[this.stateStorageKey] === Valve.ACTIVE) {
         const deadline = state[this.deadlineStorageKey];
         if (typeof deadline === 'number' && Number.isFinite(deadline) && deadline > Date.now()) {
-          this.deadline = deadline;
           Active = Valve.ACTIVE;
-          RemainingDuration = this.remainingDuration();
+          RemainingDuration = Math.ceil((deadline - Date.now()) / 1000);
+          this.durationTimer.startAtDeadline(() => this.stopValve(), deadline, 100);
         }
         else if (deadline === null || (deadline === undefined && SetDuration === 0)) {
           Active = Valve.ACTIVE;
@@ -80,9 +81,6 @@ export class Valve extends Accessory {
     this.setSetDuration(SetDuration);
     this.setRemainingDuration(RemainingDuration);
 
-    if (this.deadline !== null) {
-      this.scheduleExpiry();
-    }
     this.saveState();
 
     // Last register handlers
@@ -141,36 +139,16 @@ export class Valve extends Accessory {
       this.updateInUse(Valve.IN_USE);
       this.log.info(`[${this.accessoryName}] Setting In Use: ${Valve.getInUseName(Valve.IN_USE)}`);
       const duration = this.getSetDuration();
-      this.deadline = duration > 0 ? Date.now() + duration * 1000 : null;
-      if (this.deadline !== null) {
-        this.scheduleExpiry();
-        this.updateRemainingDuration(this.remainingDuration());
+      if (duration > 0) {
+        this.durationTimer.start(() => this.stopValve(), duration, 100);
+        this.updateRemainingDuration(this.durationTimer.getRemainingDuration());
       }
       this.saveState();
     }
   }
 
-  private remainingDuration(): number {
-    return this.deadline === null ? 0 : Math.max(0, Math.ceil((this.deadline - Date.now()) / 1000));
-  }
-
-  private scheduleExpiry(): void {
-    if (this.deadline === null) { return; }
-    const delay = Math.max(0, this.deadline - Date.now());
-    this.timer = setTimeout(() => {
-      if (this.deadline !== null && this.deadline > Date.now()) {
-        this.scheduleExpiry();
-      }
-      else {
-        this.stopValve();
-      }
-    }, delay).unref();
-  }
-
   private stopValve(): void {
-    clearTimeout(this.timer);
-    this.timer = undefined;
-    this.deadline = null;
+    this.durationTimer.stop();
     // Flow stops before the service becomes inactive.
     this.updateInUse(Valve.NOT_IN_USE);
     this.log.info(`[${this.accessoryName}] Setting In Use: ${Valve.getInUseName(Valve.NOT_IN_USE)}`);
@@ -208,7 +186,7 @@ export class Valve extends Accessory {
   // RemainingDuration
 
   async getRemainingDurationHelper(): Promise<CharacteristicValue> {
-    const RemainingDuration: number = this.remainingDuration();
+    const RemainingDuration: number = this.durationTimer.getRemainingDuration();
     this.log.debug(`[${this.accessoryName}] Getting Remaining Duration: ${RemainingDuration} seconds`);
 
     return RemainingDuration;
@@ -219,7 +197,7 @@ export class Valve extends Accessory {
   protected getJsonState(): string {
     const jsonState = {
       [this.stateStorageKey]: this.getActive(),
-      [this.deadlineStorageKey]: this.deadline,
+      [this.deadlineStorageKey]: this.durationTimer.getDeadline(),
       [this.durationStorageKey]: this.getSetDuration(),
     };
 

@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { clearTimeout } from 'node:timers';
 import { hap, persistedAccessory } from './helpers/persistedAccessory.js';
 
 const { Valve } = await import('../dist/accessories/virtualAccessoryValve.js');
@@ -8,7 +7,7 @@ const { ACTIVE, INACTIVE } = hap.Characteristic.Active;
 const { IN_USE, NOT_IN_USE } = hap.Characteristic.InUse;
 
 function fixture(t, duration = 10, stateful = true) {
-  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 100000 });
+  t.mock.timers.enable({ apis: ['Date', 'setInterval'], now: 100000 });
   return persistedAccessory(t, Valve, {
     accessoryIsStateful: stateful,
     valve: { type: 'generic', duration: { toSeconds: () => duration } },
@@ -85,7 +84,7 @@ test('stateful restart resumes deadline and next duration; expired and legacy st
   await setActive(valve, ACTIVE);
   await setDuration(valve, 20);
   t.mock.timers.tick(4000);
-  clearTimeout(valve.timer);
+  valve.durationTimer.stop();
   valve = f.create();
   assert.equal(valve.getActive(), ACTIVE);
   assert.equal(valve.getInUse(), IN_USE);
