@@ -18,7 +18,7 @@ export class Valve extends Accessory {
   private readonly timerStartTimeStorageKey: string = 'TimerStartTime';
   private readonly timerDurationStorageKey: string = 'TimerDuration';
   private readonly timerIsRunningStorageKey: string = 'TimerIsRunning';
-  private readonly durationStorageKey: string = 'ValveSetDuration';
+  private readonly nextValveSetDurationStorageKey: string = 'NextValveSetDuration';
 
   constructor(
     platform: VirtualAccessoriesPlatform,
@@ -68,9 +68,9 @@ export class Valve extends Accessory {
     if (this.accessoryConfiguration.accessoryIsStateful) {
       const accessoryState = this.loadAccessoryState(this.storagePath);
       const cachedState: number = accessoryState[this.stateStorageKey] as number;
-      const storedDuration: number = accessoryState[this.durationStorageKey] as number;
-      if (Number.isInteger(storedDuration) && storedDuration >= 0 && storedDuration <= 3600) {
-        SetDuration = storedDuration;
+      const cachedNextValveSetDuration: number = accessoryState[this.nextValveSetDurationStorageKey] as number;
+      if (Number.isInteger(cachedNextValveSetDuration) && cachedNextValveSetDuration >= 0 && cachedNextValveSetDuration <= 3600) {
+        SetDuration = cachedNextValveSetDuration;
         this.durationTimer.setDefaultDuration(SetDuration);
       }
       if (cachedState === Valve.ACTIVE) {
@@ -226,7 +226,7 @@ export class Valve extends Accessory {
       [this.timerStartTimeStorageKey]: this.durationTimer.getStartTime().toString(),
       [this.timerDurationStorageKey]: this.durationTimer.getRuntime(),
       [this.timerIsRunningStorageKey]: this.durationTimer.isTimerRunning(),
-      [this.durationStorageKey]: this.getSetDuration(),
+      [this.nextValveSetDurationStorageKey]: this.getSetDuration(),
     };
 
     const json = JSON.stringify(jsonState);
