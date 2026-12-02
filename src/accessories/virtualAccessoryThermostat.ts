@@ -24,6 +24,7 @@ abstract class StorageKeys {
  * HeaterCooler - Accessory implementation
  */
 export class Thermostat extends Accessory implements UpdatableMeasurementSensor {
+  private readonly muteLogging: boolean;
 
   constructor(
     platform: VirtualAccessoriesPlatform,
@@ -31,6 +32,8 @@ export class Thermostat extends Accessory implements UpdatableMeasurementSensor 
     accessoryConfiguration: AccessoryConfiguration,
   ) {
     super(platform, accessory, accessoryConfiguration, ServiceType.Thermostat);
+
+    this.muteLogging = this.accessoryConfiguration.thermostat.muteLogging;
 
     // HomeKit units are in celsius
     const CurrentHeatingCoolingState: number = Thermostat.OFF;
@@ -242,7 +245,7 @@ export class Thermostat extends Accessory implements UpdatableMeasurementSensor 
 
   //
 
-  private refreshAccessoryOperationalCondition() {
+  private refreshAccessoryOperationalCondition(muteLogging: boolean = false) {
     const TargetHeatingCoolingState: number = this.getTargetHeatingCoolingState();
     const CurrentTemperature: number = this.getCurrentTemperature();
     const TargetTemperature: number = this.getTargetTemperature();
@@ -283,7 +286,7 @@ export class Thermostat extends Accessory implements UpdatableMeasurementSensor 
     }
 
     CurrentHeatingCoolingState = this.updateCurrentHeatingCoolingState(CurrentHeatingCoolingState);
-    this.log.info(`[${this.accessoryName}] Setting Current Heating Cooling State: ${Thermostat.getHeatingCoolingStateName(CurrentHeatingCoolingState)}`);
+    this.log.info(`[${this.accessoryName}] Setting Current Heating Cooling State: ${Thermostat.getHeatingCoolingStateName(CurrentHeatingCoolingState)}`, muteLogging);
 
     this.saveState();
   }
@@ -329,9 +332,9 @@ export class Thermostat extends Accessory implements UpdatableMeasurementSensor 
 
       let CurrentTemperature: number = this.toCelsius(value);
       CurrentTemperature = this.updateCurrentTemperature(CurrentTemperature);
-      this.log.info(`[${this.accessoryName}] Setting Current Temperature: ${this.displayTemperature(CurrentTemperature)}${this.getDegreeUnits()}`);
+      this.log.info(`[${this.accessoryName}] Setting Current Temperature: ${this.displayTemperature(CurrentTemperature)}${this.getDegreeUnits()}`, this.muteLogging);
 
-      this.refreshAccessoryOperationalCondition();
+      this.refreshAccessoryOperationalCondition(this.muteLogging);
     }
   }
 

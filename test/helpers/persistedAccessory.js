@@ -12,14 +12,13 @@ const { PlatformAccessory } = await import(new URL('./platformAccessory.js', imp
 
 export { hap, PlatformAccessory, VirtualAccessoriesPlatform };
 
-export function persistedAccessory(t, AccessoryClass, configuration = {}, tempUnits = 'c') {
+export function persistedAccessory(t, AccessoryClass, configuration = {}, tempUnits = 'c', log = { info() {}, debug() {}, warn() {}, error() {} }) {
   const directory = mkdtempSync(join(tmpdir(), 'virtual-accessory-state-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const storageFilename = 'state.json';
   const storagePath = join(directory, storageFilename);
   const configPath = join(directory, 'config.json');
   writeFileSync(configPath, JSON.stringify({ platforms: [{ platform: 'config', tempUnits }] }));
-  const log = { info() {}, debug() {}, warn() {}, error() {} };
   const listeners = process.listeners('warning');
   const platform = new VirtualAccessoriesPlatform(log, { name: VirtualAccessoriesPlatform.platformName }, {
     hap,

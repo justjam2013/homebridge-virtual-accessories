@@ -864,6 +864,11 @@
                   "condition": {
                     "functionBody": "return model.devices[arrayIndices].thermostat && model.devices[arrayIndices].thermostat.temperatureDisplayUnits === 'fahrenheit';"
                   }
+                },
+                "muteLogging": {
+                  "title": "Silenciar Registro",
+                  "description": "La información del registro solo será visible al ejecutar en modo depuración",
+                  "type": "boolean"
                 }
               },
               "condition": {

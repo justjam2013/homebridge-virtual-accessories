@@ -15,6 +15,7 @@ export class ThermostatConfiguration implements Validatable {
   coolingThresholdCelsius!: number;
   heatingThresholdFahrenheit!: number;
   coolingThresholdFahrenheit!: number;
+  muteLogging: boolean = false;
 
   // HomeKit units: ºC
   heatingThreshold: number | undefined;

@@ -864,6 +864,11 @@
                   "condition": {
                     "functionBody": "return model.devices[arrayIndices].thermostat && model.devices[arrayIndices].thermostat.temperatureDisplayUnits === 'fahrenheit';"
                   }
+                },
+                "muteLogging": {
+                  "title": "Logging uitschakelen",
+                  "description": "Loggegevens zijn alleen zichtbaar wanneer men in de debugmodus is",
+                  "type": "boolean"
                 }
               },
               "condition": {

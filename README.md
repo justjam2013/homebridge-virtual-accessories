@@ -594,6 +594,28 @@ These are example configurations of the virtual accessories and provided for ref
 > A Television is an external accessory and must be added separately to the Home app. Follow the instructions below in the
 > [Adding an external accessory in the Home app](#adding-an-external-accessory-in-the-home-app) section to finish setting it up.
 
+### Thermostat
+
+```json
+{
+    "name": "Virtual Accessories Platform",
+    "devices": [
+        {
+            "accessoryID": "1234567",
+            "accessoryName": "My Thermostat",
+            "accessoryType": "thermostat",
+            "thermostat": {
+                "temperatureDisplayUnits": "celsius",
+                "heatingThresholdCelsius": 18,
+                "coolingThresholdCelsius": 27,
+                "muteLogging": false
+            }
+        }
+    ],
+    "platform": "VirtualAccessoriesForHomebridge"
+}
+```
+
 ### Valve
 
 ```json
