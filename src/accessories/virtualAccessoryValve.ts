@@ -52,8 +52,8 @@ export class Valve extends Accessory {
     // First configure the device based on the accessory details
     SetDuration = this.accessoryConfiguration.valve.duration.toSeconds();
 
-    // Restore only a valid, unexpired deadline. Older timed states have no
-    // recoverable remaining duration and must not run indefinitely.
+    // Restore valid deadlines, allowing an offline expiry to emit its event.
+    // Older timed states have no recoverable remaining duration.
     if (this.accessoryConfiguration.accessoryIsStateful) {
       const state = this.loadAccessoryState(this.storagePath);
       const storedDuration = state[this.durationStorageKey];
@@ -62,10 +62,11 @@ export class Valve extends Accessory {
       }
       if (state[this.stateStorageKey] === Valve.ACTIVE) {
         const deadline = state[this.deadlineStorageKey];
-        if (typeof deadline === 'number' && Number.isFinite(deadline) && deadline > Date.now()) {
+        if (typeof deadline === 'number' && Number.isFinite(deadline) && deadline > 0) {
+          const restoredDeadline = deadline <= Date.now() ? Date.now() + 1000 : deadline;
           Active = Valve.ACTIVE;
-          RemainingDuration = Math.ceil((deadline - Date.now()) / 1000);
-          this.durationTimer.startAtDeadline(() => this.stopValve(), deadline, 100);
+          RemainingDuration = Math.ceil((restoredDeadline - Date.now()) / 1000);
+          this.durationTimer.startAtDeadline(() => this.stopValve(), restoredDeadline, 100);
         }
         else if (deadline === null || (deadline === undefined && SetDuration === 0)) {
           Active = Valve.ACTIVE;

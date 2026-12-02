@@ -94,8 +94,24 @@ test('stateful restart resumes deadline and next duration; expired and legacy st
   assert.equal(valve.getActive(), INACTIVE);
   f.writeState({ ValveActive: ACTIVE, ValveDeadline: Date.now() - 1, ValveSetDuration: 20 });
   valve = f.create();
-  assert.equal(valve.getActive(), INACTIVE);
+  assert.equal(valve.getActive(), ACTIVE);
+  assert.equal(valve.getInUse(), IN_USE);
+  assert.equal(await valve.getRemainingDurationHelper(), 1);
+  const changes = [];
+  for (const type of [hap.Characteristic.InUse, hap.Characteristic.Active, hap.Characteristic.RemainingDuration]) {
+    characteristic(valve, type).on('change', event => {
+      if (event.oldValue !== event.newValue) { changes.push([type.UUID, event.newValue]); }
+    });
+  }
+  t.mock.timers.tick(999);
+  assert.equal(valve.getActive(), ACTIVE);
+  t.mock.timers.tick(100);
+  assert.deepEqual(changes, [
+    [hap.Characteristic.InUse.UUID, NOT_IN_USE], [hap.Characteristic.Active.UUID, INACTIVE],
+    [hap.Characteristic.RemainingDuration.UUID, 0],
+  ]);
   assert.equal(f.readState().ValveActive, INACTIVE);
+  assert.equal(f.readState().ValveDeadline, null);
   f.writeState({ ValveActive: ACTIVE });
   valve = f.create();
   assert.equal(valve.getActive(), INACTIVE);
