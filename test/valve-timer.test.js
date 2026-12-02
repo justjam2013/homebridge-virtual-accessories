@@ -78,21 +78,35 @@ test('duration changes apply to next operation including transitions to and from
   assert.equal(valve.getActive(), INACTIVE);
 });
 
-test('stateful restart resumes deadline and next duration; expired and legacy states are safe', async t => {
+test('stateful restart resumes running duration and next duration; expired and legacy states are safe', async t => {
   const f = fixture(t);
   let valve = f.create();
   await setActive(valve, ACTIVE);
   await setDuration(valve, 20);
   t.mock.timers.tick(4000);
+  const saved = f.readState();
+  assert.equal(saved.TimerDuration, 10);
+  assert.equal(saved.TimerIsRunning, true);
+  assert.equal(saved.ValveSetDuration, 20);
+  assert.equal(Object.hasOwn(saved, 'ValveDeadline'), false);
   valve.durationTimer.stop();
   valve = f.create();
   assert.equal(valve.getActive(), ACTIVE);
   assert.equal(valve.getInUse(), IN_USE);
   assert.equal(valve.getSetDuration(), 20);
   assert.equal(await valve.getRemainingDurationHelper(), 6);
-  t.mock.timers.tick(6000);
+  t.mock.timers.tick(2000);
+  valve.durationTimer.stop();
+  valve = f.create();
+  assert.equal(await valve.getRemainingDurationHelper(), 4);
+  assert.equal(valve.getSetDuration(), 20);
+  t.mock.timers.tick(4000);
   assert.equal(valve.getActive(), INACTIVE);
-  f.writeState({ ValveActive: ACTIVE, ValveDeadline: Date.now() - 1, ValveSetDuration: 20 });
+  await setActive(valve, ACTIVE);
+  assert.equal(await valve.getRemainingDurationHelper(), 20);
+  await setActive(valve, INACTIVE);
+  f.writeState({ ValveActive: ACTIVE, TimerStartTime: '1970-01-01T00:01:00Z',
+    TimerDuration: 10, TimerIsRunning: true, ValveSetDuration: 20 });
   valve = f.create();
   assert.equal(valve.getActive(), ACTIVE);
   assert.equal(valve.getInUse(), IN_USE);
@@ -111,11 +125,11 @@ test('stateful restart resumes deadline and next duration; expired and legacy st
     [hap.Characteristic.RemainingDuration.UUID, 0],
   ]);
   assert.equal(f.readState().ValveActive, INACTIVE);
-  assert.equal(f.readState().ValveDeadline, null);
+  assert.equal(f.readState().TimerIsRunning, false);
   f.writeState({ ValveActive: ACTIVE });
   valve = f.create();
   assert.equal(valve.getActive(), INACTIVE);
-  f.writeState({ ValveActive: ACTIVE, ValveDeadline: null, ValveSetDuration: 0 });
+  f.writeState({ ValveActive: ACTIVE, TimerIsRunning: false, ValveSetDuration: 0 });
   valve = f.create();
   assert.equal(valve.getActive(), ACTIVE);
   await setActive(valve, INACTIVE);

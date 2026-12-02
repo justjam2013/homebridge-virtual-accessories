@@ -17,7 +17,6 @@ test('timer measures elapsed time and expires after delayed interval callbacks',
   const timer = new Timer('test', log, false, 10);
   let calls = 0;
   timer.start(() => calls++);
-  assert.equal(timer.getDeadline(), 110000);
   t.mock.timers.setTime(104250);
   assert.equal(timer.getRemainingDurationMillis(), 5750);
   assert.equal(timer.getRemainingDuration(), 6);
@@ -26,7 +25,6 @@ test('timer measures elapsed time and expires after delayed interval callbacks',
   t.mock.timers.tick(1);
   assert.equal(calls, 1);
   assert.equal(timer.isTimerRunning(), false);
-  assert.equal(timer.getDeadline(), null);
   t.mock.timers.tick(10000);
   assert.equal(calls, 1);
 });
@@ -70,12 +68,11 @@ test('random, one-off, zero and configurable intervals retain their behavior', t
   assert.equal(calls, 2);
 });
 
-test('restored deadlines preserve fractional seconds and shutdown defers callbacks', t => {
+test('fractional durations and shutdown defer callbacks', t => {
   clock(t);
   const timer = new Timer('restored', log);
   let calls = 0;
-  timer.startAtDeadline(() => calls++, 101250, 100);
-  assert.equal(timer.getDeadline(), 101250);
+  timer.start(() => calls++, 1.25, 100);
   t.mock.timers.tick(1000);
   assert.equal(timer.getRemainingDurationMillis(), 250);
   shutdownSignal.isShuttingDown = true;
@@ -85,6 +82,6 @@ test('restored deadlines preserve fractional seconds and shutdown defers callbac
   shutdownSignal.isShuttingDown = false;
   t.mock.timers.tick(100);
   assert.equal(calls, 1);
-  timer.startAtDeadline(() => calls++, Date.now() - 1);
+  timer.start(() => calls++, 0);
   assert.equal(calls, 2);
 });

@@ -4,6 +4,7 @@ import { CharacteristicType, ServiceType, VirtualAccessoriesPlatform } from '../
 import { AccessoryConfiguration } from '../configuration/configurationAccessory.js';
 import { Accessory } from './accessory.js';
 import { Timer } from '../utils/timer.js';
+import { Utils } from '../utils/utils.js';
 
 /**
  * Valve - Accessory implementation
@@ -13,7 +14,9 @@ export class Valve extends Accessory {
   private durationTimer: Timer;
 
   private readonly stateStorageKey: string = 'ValveActive';
-  private readonly deadlineStorageKey: string = 'ValveDeadline';
+  private readonly timerStartTimeStorageKey: string = 'TimerStartTime';
+  private readonly timerDurationStorageKey: string = 'TimerDuration';
+  private readonly timerIsRunningStorageKey: string = 'TimerIsRunning';
   private readonly durationStorageKey: string = 'ValveSetDuration';
 
   constructor(
@@ -52,8 +55,7 @@ export class Valve extends Accessory {
     // First configure the device based on the accessory details
     SetDuration = this.accessoryConfiguration.valve.duration.toSeconds();
 
-    // Restore valid deadlines, allowing an offline expiry to emit its event.
-    // Older timed states have no recoverable remaining duration.
+    // Restore the running operation independently of the next SetDuration.
     if (this.accessoryConfiguration.accessoryIsStateful) {
       const state = this.loadAccessoryState(this.storagePath);
       const storedDuration = state[this.durationStorageKey];
@@ -61,14 +63,23 @@ export class Valve extends Accessory {
         SetDuration = storedDuration;
       }
       if (state[this.stateStorageKey] === Valve.ACTIVE) {
-        const deadline = state[this.deadlineStorageKey];
-        if (typeof deadline === 'number' && Number.isFinite(deadline) && deadline > 0) {
-          const restoredDeadline = deadline <= Date.now() ? Date.now() + 1000 : deadline;
-          Active = Valve.ACTIVE;
-          RemainingDuration = Math.ceil((restoredDeadline - Date.now()) / 1000);
-          this.durationTimer.startAtDeadline(() => this.stopValve(), restoredDeadline, 100);
+        const startTime = state[this.timerStartTimeStorageKey];
+        const runtime = state[this.timerDurationStorageKey];
+        const running = state[this.timerIsRunningStorageKey];
+        if (running === true && typeof startTime === 'string' && typeof runtime === 'number' &&
+            Number.isFinite(runtime) && runtime > 0) {
+          try {
+            Utils.restoreRunningTimer(this.durationTimer, startTime, runtime, () => this.stopValve(), this.accessoryName, this.log);
+          }
+          catch (error) {
+            this.log.error(`[${this.accessoryName}] Invalid saved valve timer: ${error}`);
+          }
+          if (this.durationTimer.isTimerRunning()) {
+            Active = Valve.ACTIVE;
+            RemainingDuration = this.durationTimer.getRemainingDuration();
+          }
         }
-        else if (deadline === null || (deadline === undefined && SetDuration === 0)) {
+        else if (running === false || (running === undefined && SetDuration === 0)) {
           Active = Valve.ACTIVE;
         }
       }
@@ -198,7 +209,9 @@ export class Valve extends Accessory {
   protected getJsonState(): string {
     const jsonState = {
       [this.stateStorageKey]: this.getActive(),
-      [this.deadlineStorageKey]: this.durationTimer.getDeadline(),
+      [this.timerStartTimeStorageKey]: this.durationTimer.getStartTime().toString(),
+      [this.timerDurationStorageKey]: this.durationTimer.getRuntime(),
+      [this.timerIsRunningStorageKey]: this.durationTimer.isTimerRunning(),
       [this.durationStorageKey]: this.getSetDuration(),
     };
 

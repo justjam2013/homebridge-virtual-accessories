@@ -100,20 +100,6 @@ export class Timer {
     oneOffDuration?: number,
     updateIntervalMillis?: number,
   ): void {
-    this.startWithDeadline(callback, oneOffDuration, updateIntervalMillis);
-  }
-
-  /** Resume a previously persisted absolute deadline in epoch milliseconds. */
-  startAtDeadline(callback: () => void, deadline: number, updateIntervalMillis?: number): void {
-    this.startWithDeadline(callback, (deadline - Date.now()) / 1000, updateIntervalMillis, deadline);
-  }
-
-  private startWithDeadline(
-    callback: () => void,
-    oneOffDuration?: number,
-    updateIntervalMillis?: number,
-    deadline?: number,
-  ): void {
     if (this.isRunning && !this.timerIsResettable) {
       return;
     }
@@ -132,7 +118,7 @@ export class Timer {
     }
 
     if (this.runtime > 0) {
-      this.deadline = deadline ?? Date.now() + this.runtime * 1000;
+      this.deadline = Date.now() + this.runtime * 1000;
       this.log.debug(`[${this.accessoryName} Timer] Start - Duration: ${this.runtime} seconds`);
 
       this.id = setInterval(() => {
@@ -251,11 +237,6 @@ export class Timer {
    */
   getRemainingDurationMillis(): number {
     return this.deadline === null ? 0 : Math.max(0, this.deadline - Date.now());
-  }
-
-  /** Absolute expiration time in epoch milliseconds, or null when stopped. */
-  getDeadline(): number | null {
-    return this.deadline;
   }
 
   isTimerRunning(): boolean {
