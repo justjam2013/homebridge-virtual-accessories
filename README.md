@@ -596,6 +596,8 @@ These are example configurations of the virtual accessories and provided for ref
 
 ### Valve
 
+The virtual valve starts and stops flow immediately. A duration of zero leaves it on until it is manually turned off. Changes to the HomeKit duration while it is in use apply to the next operation. Stateful valves resume an unexpired timed operation after a restart; an expired operation is restored off. Older saved active timed valves have no deadline, so they restore off on the first restart after this update.
+
 ```json
 {
     "name": "Virtual Accessories Platform",

@@ -4,19 +4,17 @@ import { CharacteristicType, ServiceType, VirtualAccessoriesPlatform } from '../
 import { AccessoryConfiguration } from '../configuration/configurationAccessory.js';
 import { Accessory } from './accessory.js';
 
-import { Timer } from '../utils/timer.js';
-
 /**
  * Valve - Accessory implementation
  */
 export class Valve extends Accessory {
 
-  private durationTimer: Timer;
+  private timer?: ReturnType<typeof setTimeout>;
+  private deadline: number | null = null;
 
   private readonly stateStorageKey: string = 'ValveActive';
-  // private readonly timerStartTimeStorageKey: string = 'TimerStartTime';
-  // private readonly timerDurationStorageKey: string = 'TimerDuration';
-  // private readonly timerIsRunningStorageKey: string = 'TimerIsRunning';
+  private readonly deadlineStorageKey: string = 'ValveDeadline';
+  private readonly durationStorageKey: string = 'ValveSetDuration';
 
   constructor(
     platform: VirtualAccessoriesPlatform,
@@ -29,7 +27,7 @@ export class Valve extends Accessory {
     let Active: number = Valve.INACTIVE;
     let InUse: number = Valve.NOT_IN_USE;
     let SetDuration: number = 0;
-    const RemainingDuration: number = 0;
+    let RemainingDuration: number = 0;
 
     switch(this.accessoryConfiguration.valve.type) {
     case 'generic':
@@ -53,25 +51,27 @@ export class Valve extends Accessory {
     // First configure the device based on the accessory details
     SetDuration = this.accessoryConfiguration.valve.duration.toSeconds();
 
-    // If the accessory is stateful retrieve stored state
+    // Restore only a valid, unexpired deadline. Older timed states have no
+    // recoverable remaining duration and must not run indefinitely.
     if (this.accessoryConfiguration.accessoryIsStateful) {
-      const accessoryState = this.loadAccessoryState(this.storagePath);
-      const cachedState: number = accessoryState[this.stateStorageKey] as number;
-
-      if (cachedState !== undefined) {
-        Active = cachedState;
-        InUse = (Active === Valve.ACTIVE) ? Valve.IN_USE : Valve.NOT_IN_USE;
+      const state = this.loadAccessoryState(this.storagePath);
+      const storedDuration = state[this.durationStorageKey];
+      if (Number.isInteger(storedDuration) && storedDuration >= 0 && storedDuration <= 3600) {
+        SetDuration = storedDuration;
       }
+      if (state[this.stateStorageKey] === Valve.ACTIVE) {
+        const deadline = state[this.deadlineStorageKey];
+        if (typeof deadline === 'number' && Number.isFinite(deadline) && deadline > Date.now()) {
+          this.deadline = deadline;
+          Active = Valve.ACTIVE;
+          RemainingDuration = this.remainingDuration();
+        }
+        else if (deadline === null || (deadline === undefined && SetDuration === 0)) {
+          Active = Valve.ACTIVE;
+        }
+      }
+      InUse = Active === Valve.ACTIVE ? Valve.IN_USE : Valve.NOT_IN_USE;
     }
-
-    // Timer is not resettable
-    const timerIsResettable: boolean = false;
-    this.durationTimer = new Timer(
-      this.accessoryName,
-      this.log,
-      timerIsResettable,
-      SetDuration,
-    );
 
     // Update the initial state of the accessory
     this.setValveType(ValveType);
@@ -79,6 +79,11 @@ export class Valve extends Accessory {
     this.setInUse(InUse);
     this.setSetDuration(SetDuration);
     this.setRemainingDuration(RemainingDuration);
+
+    if (this.deadline !== null) {
+      this.scheduleExpiry();
+    }
+    this.saveState();
 
     // Last register handlers
 
@@ -125,28 +130,53 @@ export class Valve extends Accessory {
   }
 
   async setActiveHelper(value: CharacteristicValue) {
-    let Active: number = value as number;
-    Active = this.updateActive(Active);
-    this.log.info(`[${this.accessoryName}] Setting Active: ${Valve.getActiveName(Active)}`);
+    const active = value as number;
+    this.log.info(`[${this.accessoryName}] Setting Active: ${Valve.getActiveName(active)}`);
+    if (active === Valve.INACTIVE) {
+      this.stopValve();
+    }
+    else if (active === Valve.ACTIVE && this.getActive() !== Valve.ACTIVE) {
+      // This simulated valve starts flowing immediately after activation.
+      this.updateActive(Valve.ACTIVE);
+      this.updateInUse(Valve.IN_USE);
+      this.log.info(`[${this.accessoryName}] Setting In Use: ${Valve.getInUseName(Valve.IN_USE)}`);
+      const duration = this.getSetDuration();
+      this.deadline = duration > 0 ? Date.now() + duration * 1000 : null;
+      if (this.deadline !== null) {
+        this.scheduleExpiry();
+        this.updateRemainingDuration(this.remainingDuration());
+      }
+      this.saveState();
+    }
+  }
 
-    let InUse: number = (Active === Valve.ACTIVE) ? Valve.IN_USE : Valve.NOT_IN_USE;
-    InUse = this.updateInUse(InUse);
-    this.log.info(`[${this.accessoryName}] Setting In Use: ${Valve.getInUseName(InUse)}`);
+  private remainingDuration(): number {
+    return this.deadline === null ? 0 : Math.max(0, Math.ceil((this.deadline - Date.now()) / 1000));
+  }
 
+  private scheduleExpiry(): void {
+    if (this.deadline === null) { return; }
+    const delay = Math.max(0, this.deadline - Date.now());
+    this.timer = setTimeout(() => {
+      if (this.deadline !== null && this.deadline > Date.now()) {
+        this.scheduleExpiry();
+      }
+      else {
+        this.stopValve();
+      }
+    }, delay).unref();
+  }
+
+  private stopValve(): void {
+    clearTimeout(this.timer);
+    this.timer = undefined;
+    this.deadline = null;
+    // Flow stops before the service becomes inactive.
+    this.updateInUse(Valve.NOT_IN_USE);
+    this.log.info(`[${this.accessoryName}] Setting In Use: ${Valve.getInUseName(Valve.NOT_IN_USE)}`);
+    this.updateActive(Valve.INACTIVE);
+    this.updateRemainingDuration(0);
     this.saveState();
-
-    // Valve was turned off: turn off timer
-    if (Active === Valve.INACTIVE) {
-      this.durationTimer.stop();
-    }
-    // Valve was turned on: try to start timer
-    if (Active === Valve.ACTIVE && this.accessoryConfiguration.valve.duration.toSeconds() > 0) {
-      this.durationTimer.start(
-        () => {
-          this.updateActive(Valve.INACTIVE);
-        },
-      );
-    }
   }
 
   // InUse
@@ -172,13 +202,13 @@ export class Valve extends Accessory {
     SetDuration = this.updateSetDuration(SetDuration);
     this.log.info(`[${this.accessoryName}] Setting Set Duration: ${SetDuration} seconds`);
 
-    this.durationTimer.setDefaultDuration(SetDuration);
+    this.saveState();
   }
 
   // RemainingDuration
 
   async getRemainingDurationHelper(): Promise<CharacteristicValue> {
-    const RemainingDuration: number = this.durationTimer.getRemainingDuration();
+    const RemainingDuration: number = this.remainingDuration();
     this.log.debug(`[${this.accessoryName}] Getting Remaining Duration: ${RemainingDuration} seconds`);
 
     return RemainingDuration;
@@ -189,9 +219,8 @@ export class Valve extends Accessory {
   protected getJsonState(): string {
     const jsonState = {
       [this.stateStorageKey]: this.getActive(),
-      // [this.timerStartTimeStorageKey]: this.durationTimer.getStartTime().toString(),
-      // [this.timerDurationStorageKey]: this.durationTimer.getDuration(),
-      // [this.timerIsRunningStorageKey]: this.durationTimer.isTimerRunning(),
+      [this.deadlineStorageKey]: this.deadline,
+      [this.durationStorageKey]: this.getSetDuration(),
     };
 
     const json = JSON.stringify(jsonState);
