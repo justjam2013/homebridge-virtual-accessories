@@ -12,7 +12,7 @@ function clock(t) {
   t.after(() => { shutdownSignal.isShuttingDown = previous; });
 }
 
-test('timer measures elapsed time and expires after delayed interval callbacks', t => {
+test('timer measures elapsed time and expires after delayed interval callbacks', (t) => {
   clock(t);
   const timer = new Timer('test', log, false, 10);
   let calls = 0;
@@ -29,7 +29,7 @@ test('timer measures elapsed time and expires after delayed interval callbacks',
   assert.equal(calls, 1);
 });
 
-test('non-resettable start is ignored; resettable start replaces the old callback', t => {
+test('non-resettable start is ignored; resettable start replaces the old callback', (t) => {
   clock(t);
   const fixed = new Timer('fixed', log, false, 5);
   const resettable = new Timer('resettable', log, true, 5);
@@ -47,7 +47,7 @@ test('non-resettable start is ignored; resettable start replaces the old callbac
   assert.deepEqual(calls, ['new', 'fixed']);
 });
 
-test('random, one-off, zero and configurable intervals retain their behavior', t => {
+test('random, one-off, zero and configurable intervals retain their behavior', (t) => {
   clock(t);
   t.mock.method(Math, 'random', () => 0.5);
   const timer = new Timer('random', log, true, 20, true, 2, 4);
@@ -68,7 +68,7 @@ test('random, one-off, zero and configurable intervals retain their behavior', t
   assert.equal(calls, 2);
 });
 
-test('fractional durations and shutdown defer callbacks', t => {
+test('fractional durations and shutdown defer callbacks', (t) => {
   clock(t);
   const timer = new Timer('restored', log);
   let calls = 0;

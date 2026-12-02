@@ -18,13 +18,13 @@ const characteristic = (valve, type) => valve.service.getCharacteristic(type);
 const setActive = (valve, value) => characteristic(valve, hap.Characteristic.Active).handleSetRequest(value);
 const setDuration = (valve, value) => characteristic(valve, hap.Characteristic.SetDuration).handleSetRequest(value);
 
-test('activation, countdown, expiry and manual shutdown publish ordered states', async t => {
+test('activation, countdown, expiry and manual shutdown publish ordered states', async (t) => {
   const f = fixture(t);
   const valve = f.create();
   const changes = [];
   for (const type of [hap.Characteristic.Active, hap.Characteristic.InUse, hap.Characteristic.RemainingDuration]) {
     const c = characteristic(valve, type);
-    c.on('change', event => {
+    c.on('change', (event) => {
       if (event.oldValue !== event.newValue) { changes.push([type.UUID, event.newValue]); }
     });
   }
@@ -54,7 +54,7 @@ test('activation, countdown, expiry and manual shutdown publish ordered states',
   assert.equal(valve.getActive(), INACTIVE);
 });
 
-test('duration changes apply to next operation including transitions to and from zero', async t => {
+test('duration changes apply to next operation including transitions to and from zero', async (t) => {
   const f = fixture(t, 0);
   const valve = f.create();
   await setDuration(valve, 5);
@@ -78,7 +78,7 @@ test('duration changes apply to next operation including transitions to and from
   assert.equal(valve.getActive(), INACTIVE);
 });
 
-test('stateful restart resumes running duration and next duration; expired and legacy states are safe', async t => {
+test('stateful restart resumes running duration and next duration; expired and legacy states are safe', async (t) => {
   const f = fixture(t);
   let valve = f.create();
   await setActive(valve, ACTIVE);
@@ -113,7 +113,7 @@ test('stateful restart resumes running duration and next duration; expired and l
   assert.equal(await valve.getRemainingDurationHelper(), 1);
   const changes = [];
   for (const type of [hap.Characteristic.InUse, hap.Characteristic.Active, hap.Characteristic.RemainingDuration]) {
-    characteristic(valve, type).on('change', event => {
+    characteristic(valve, type).on('change', (event) => {
       if (event.oldValue !== event.newValue) { changes.push([type.UUID, event.newValue]); }
     });
   }
@@ -135,7 +135,7 @@ test('stateful restart resumes running duration and next duration; expired and l
   await setActive(valve, INACTIVE);
 });
 
-test('remaining duration reflects elapsed time even before delayed callback runs', async t => {
+test('remaining duration reflects elapsed time even before delayed callback runs', async (t) => {
   const f = fixture(t, 10, false);
   const valve = f.create();
   await setActive(valve, ACTIVE);

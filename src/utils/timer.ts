@@ -124,7 +124,7 @@ export class Timer {
       this.id = setInterval(() => {
         if (shutdownSignal.isShuttingDown) {return;}
 
-        const remainingDurationMillis = this.getRemainingDurationMillis();
+        const remainingDurationMillis: number = this.getRemainingDurationMillis();
 
         // We don't want this flooding the debug logs
         if (this.logDebugCountdown && remainingDurationMillis % 1000 === 0) {
