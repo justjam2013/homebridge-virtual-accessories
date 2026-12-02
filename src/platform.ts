@@ -123,6 +123,17 @@ export class VirtualAccessoriesPlatform implements DynamicPlatformPlugin {
   configureAccessory(accessory: PlatformAccessory) {
     this.log.info(`Loading accessory from cache: ${accessory.displayName}`);
 
+    const storagePath = accessory.context.storagePath;
+    if (typeof storagePath === 'string') {
+      // Backups can contain absolute paths from either path convention.
+      if (path.posix.isAbsolute(storagePath)) {
+        accessory.context.storagePath = path.posix.basename(storagePath);
+      }
+      else if (path.win32.isAbsolute(storagePath)) {
+        accessory.context.storagePath = path.win32.basename(storagePath);
+      }
+    }
+
     // add the restored accessory to the accessories cache, so we can track if it has already been registered
     this.cachedAccessories.push(accessory);
   }
@@ -156,12 +167,15 @@ export class VirtualAccessoriesPlatform implements DynamicPlatformPlugin {
       // the cached devices we stored in the `configureAccessory` method above
       const cachedAccessory: PlatformAccessory<UnknownContext> | undefined = this.cachedAccessories.find(accessory => accessory.UUID === uuid);
 
+      const storageFilename = `VA4HB_${accessoryConfiguration.accessoryID}.json`;
+
       if (cachedAccessory) {
         // the accessory already exists
         this.log.info(`Restoring existing accessory: ${accessoryConfiguration.accessoryName}`);
 
         // update the device firmware version in the `accessory.context`
         cachedAccessory.context.firmwareVersion = this.version;
+        cachedAccessory.context.storagePath ??= storageFilename;
 
         // if you need to update the accessory.context then you should run `api.updatePlatformAccessories`. e.g.:
         // registeredAccessory.context.device = device;
@@ -203,9 +217,8 @@ export class VirtualAccessoriesPlatform implements DynamicPlatformPlugin {
         // the `context` property can be used to store any data about the accessory you may need
         accessory.context.firmwareVersion = this.version;
 
-        const storagePath: string = path.join(this.api.user.persistPath(), `VA4HB_${accessoryConfiguration.accessoryID}.json`);
-        accessory.context.storagePath = storagePath;
-        this.log.debug(`Storage path if stateful accessory: ${storagePath}`);
+        accessory.context.storagePath = storageFilename;
+        this.log.debug(`Storage path if stateful accessory: ${storageFilename}`);
 
         // create the accessory handler for the newly create accessory
         // this is imported from `platformAccessory.ts`
@@ -242,7 +255,11 @@ export class VirtualAccessoriesPlatform implements DynamicPlatformPlugin {
         this.api.unregisterPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [cachedAccessory]);
 
         // Delete any stateful info, if it exists
-        const storagePath: string = cachedAccessory.context.storagePath as string;
+        const storageFilename = cachedAccessory.context.storagePath;
+        if (typeof storageFilename !== 'string' || storageFilename.length === 0) {
+          continue;
+        }
+        const storagePath = path.join(this.api.user.persistPath(), storageFilename);
         if (fs.existsSync(storagePath)) {
           fs.unlink(storagePath, (err) => {
             if (err) {

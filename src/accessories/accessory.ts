@@ -10,6 +10,7 @@ import { VirtualLogger } from '../utils/virtualLogger.js';
 import { CharacteristicUtils } from '../characteristicsUtils.js';
 
 import fs from 'fs';
+import path from 'path';
 
 /**
  * Abstract Accessory
@@ -51,7 +52,7 @@ export abstract class Accessory extends CharacteristicUtils {
 
     this.log.debug(`[${this.accessoryName}] Accessory context: ${JSON.stringify(accessory.context)}`);
 
-    this.storagePath = accessory.context.storagePath;
+    this.storagePath = path.join(this.platform.api.user.persistPath(), accessory.context.storagePath);
 
     if (!this.accessoryConfiguration.accessoryIsStateful) {
       this.deleteState(this.storagePath);
