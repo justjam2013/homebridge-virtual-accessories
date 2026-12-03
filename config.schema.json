@@ -19,8 +19,7 @@
           "days": {
             "title": "Days *",
             "type": "integer",
-            "minimum": 0,
-            "maximum": 7
+            "minimum": 0
           },
           "hours": {
             "title": "Hours *",
@@ -242,28 +241,20 @@
               "properties": {
                 "lifespan": {
                   "title": " ",
-                  "type": "object",
+                  "$ref": "#/$defs/duration",
                   "properties": {
-                    "days": {
-                      "title": "Days *",
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 30
-                    },
+                    "days": { "maximum": 30 },
                     "hours": {
-                      "$ref": "#/$defs/duration/properties/hours",
                       "condition": {
                         "functionBody": "return model.devices[arrayIndices].filterMaintenance && model.devices[arrayIndices].filterMaintenance.lifespan && model.devices[arrayIndices].filterMaintenance.lifespan.days < 30;"
                       }
                     },
                     "minutes": {
-                      "$ref": "#/$defs/duration/properties/minutes",
                       "condition": {
                         "functionBody": "return model.devices[arrayIndices].filterMaintenance && model.devices[arrayIndices].filterMaintenance.lifespan && model.devices[arrayIndices].filterMaintenance.lifespan.days < 30;"
                       }
                     },
                     "seconds": {
-                      "$ref": "#/$defs/duration/properties/seconds",
                       "condition": {
                         "functionBody": "return model.devices[arrayIndices].filterMaintenance && model.devices[arrayIndices].filterMaintenance.lifespan && model.devices[arrayIndices].filterMaintenance.lifespan.days < 30;"
                       }
@@ -843,23 +834,20 @@
                 "duration": {
                   "title": "Duration",
                   "description": "Timer reset delay (7 days max)",
-                  "type": "object",
+                  "$ref": "#/$defs/duration",
                   "properties": {
-                    "days": { "$ref": "#/$defs/duration/properties/days" },
+                    "days": { "maximum": 7 },
                     "hours": {
-                      "$ref": "#/$defs/duration/properties/hours",
                       "condition": {
                         "functionBody": "return model.devices[arrayIndices].resetTimer && model.devices[arrayIndices].resetTimer.duration && model.devices[arrayIndices].resetTimer.duration.days < 7;"
                       }
                     },
                     "minutes": {
-                      "$ref": "#/$defs/duration/properties/minutes",
                       "condition": {
                         "functionBody": "return model.devices[arrayIndices].resetTimer && model.devices[arrayIndices].resetTimer.duration && model.devices[arrayIndices].resetTimer.duration.days < 7;"
                       }
                     },
                     "seconds": {
-                      "$ref": "#/$defs/duration/properties/seconds",
                       "condition": {
                         "functionBody": "return model.devices[arrayIndices].resetTimer && model.devices[arrayIndices].resetTimer.duration && model.devices[arrayIndices].resetTimer.duration.days < 7;"
                       }
@@ -872,23 +860,20 @@
                 "durationRandomMin": {
                   "title": "Min Duration",
                   "description": "Minimum timer reset delay (7 days max)",
-                  "type": "object",
+                  "$ref": "#/$defs/duration",
                   "properties": {
-                    "days": { "$ref": "#/$defs/duration/properties/days" },
+                    "days": { "maximum": 7 },
                     "hours": {
-                      "$ref": "#/$defs/duration/properties/hours",
                       "condition": {
                         "functionBody": "return model.devices[arrayIndices].resetTimer.durationRandomMin && model.devices[arrayIndices].resetTimer.durationRandomMin.days < 7;"
                       }
                     },
                     "minutes": {
-                      "$ref": "#/$defs/duration/properties/minutes",
                       "condition": {
                         "functionBody": "return model.devices[arrayIndices].resetTimer.durationRandomMin && model.devices[arrayIndices].resetTimer.durationRandomMin.days < 7;"
                       }
                     },
                     "seconds": {
-                      "$ref": "#/$defs/duration/properties/seconds",
                       "condition": {
                         "functionBody": "return model.devices[arrayIndices].resetTimer.durationRandomMin && model.devices[arrayIndices].resetTimer.durationRandomMin.days < 7;"
                       }
@@ -901,23 +886,20 @@
                 "durationRandomMax": {
                   "title": "Max Duration",
                   "description": "Maximum timer reset delay (7 days max)",
-                  "type": "object",
+                  "$ref": "#/$defs/duration",
                   "properties": {
-                    "days": { "$ref": "#/$defs/duration/properties/days" },
+                    "days": { "maximum": 7 },
                     "hours": {
-                      "$ref": "#/$defs/duration/properties/hours",
                       "condition": {
                         "functionBody": "return model.devices[arrayIndices].resetTimer.durationRandomMax && model.devices[arrayIndices].resetTimer.durationRandomMax.days < 7;"
                       }
                     },
                     "minutes": {
-                      "$ref": "#/$defs/duration/properties/minutes",
                       "condition": {
                         "functionBody": "return model.devices[arrayIndices].resetTimer.durationRandomMax && model.devices[arrayIndices].resetTimer.durationRandomMax.days < 7;"
                       }
                     },
                     "seconds": {
-                      "$ref": "#/$defs/duration/properties/seconds",
                       "condition": {
                         "functionBody": "return model.devices[arrayIndices].resetTimer.durationRandomMax && model.devices[arrayIndices].resetTimer.durationRandomMax.days < 7;"
                       }
