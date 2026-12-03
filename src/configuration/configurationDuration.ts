@@ -38,6 +38,7 @@ export class DurationConfiguration implements Validatable {
 
     const isValidDays: boolean = (
       Utils.required(this.days) &&
+      Number.isInteger(this.days) &&
       (this.days >= 0 && this.days <= DAYS_MAX_VALUE)
     );
 
@@ -50,16 +51,19 @@ export class DurationConfiguration implements Validatable {
 
     const isValidHours: boolean = (
       Utils.required(this.hours) &&
+      Number.isInteger(this.hours) &&
       (this.hours >= 0 && this.hours <= DurationConfiguration.HOURS_MAX_VALUE)
     );
 
     const isValidMinutes: boolean = (
       Utils.required(this.minutes) &&
+      Number.isInteger(this.minutes) &&
       (this.minutes >= 0 && this.minutes <= DurationConfiguration.MINUTES_MAX_VALUE)
     );
 
     const isValidSeconds: boolean = (
       Utils.required(this.seconds) &&
+      Number.isInteger(this.seconds) &&
       (this.seconds >= 0 && this.seconds <= DurationConfiguration.SECONDS_MAX_VALUE)
     );
 

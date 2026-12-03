@@ -25,6 +25,7 @@ class ValveDurationConfiguration implements Validatable {
   isValid(prefix: string): [boolean, string[]] {
     const isValidMinutes: boolean = (
       Utils.required(this.minutes) &&
+      Number.isInteger(this.minutes) &&
       (this.minutes >= 0 && this.minutes <= ValveDurationConfiguration.MINUTES_MAX_VALUE)
     );
 
@@ -35,6 +36,7 @@ class ValveDurationConfiguration implements Validatable {
 
     const isValidSeconds: boolean = (
       Utils.required(this.seconds) &&
+      Number.isInteger(this.seconds) &&
       (this.seconds >= 0 && this.seconds <= ValveDurationConfiguration.SECONDS_MAX_VALUE)
     );
 
