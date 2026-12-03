@@ -36,32 +36,20 @@ export class DurationConfiguration implements Validatable {
   ): [boolean, string[]] {
     const DAYS_MAX_VALUE: number = (maxDays !== undefined) ? maxDays : DurationConfiguration.DAYS_MAX_VALUE;
 
-    const isValidDays: boolean = (
-      Utils.required(this.days) &&
-      (this.days >= 0 && this.days <= DAYS_MAX_VALUE)
-    );
+    const isValidDays: boolean = Utils.isValidDurationComponent(this.days, DAYS_MAX_VALUE);
 
-    // Do not exceed maximum value (DAYS_MAX_VALUE)
+    // At the cap, lower units are ignored and normalized before validation.
     if (isValidDays && this.days === DAYS_MAX_VALUE) {
       this.hours = 0;
       this.minutes = 0;
       this.seconds = 0;
     }
 
-    const isValidHours: boolean = (
-      Utils.required(this.hours) &&
-      (this.hours >= 0 && this.hours <= DurationConfiguration.HOURS_MAX_VALUE)
-    );
+    const isValidHours: boolean = Utils.isValidDurationComponent(this.hours, DurationConfiguration.HOURS_MAX_VALUE);
 
-    const isValidMinutes: boolean = (
-      Utils.required(this.minutes) &&
-      (this.minutes >= 0 && this.minutes <= DurationConfiguration.MINUTES_MAX_VALUE)
-    );
+    const isValidMinutes: boolean = Utils.isValidDurationComponent(this.minutes, DurationConfiguration.MINUTES_MAX_VALUE);
 
-    const isValidSeconds: boolean = (
-      Utils.required(this.seconds) &&
-      (this.seconds >= 0 && this.seconds <= DurationConfiguration.SECONDS_MAX_VALUE)
-    );
+    const isValidSeconds: boolean = Utils.isValidDurationComponent(this.seconds, DurationConfiguration.SECONDS_MAX_VALUE);
 
     if (!isValidDays) this.errorFields.push(prefix + '.' + this.fieldNames.days);
     if (!isValidHours) this.errorFields.push(prefix + '.' + this.fieldNames.hours);

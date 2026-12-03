@@ -184,6 +184,10 @@ export class Utils {
     return (value >= 0 && value <= 360);
   }
 
+  static isValidDurationComponent(value: number, max: number): boolean {
+    return Number.isInteger(value) && value >= 0 && value <= max;
+  }
+
   static isValidTransition(value: number): boolean {
     return (value >= 0);
   }

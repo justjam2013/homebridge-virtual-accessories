@@ -23,20 +23,14 @@ class ValveDurationConfiguration implements Validatable {
   readonly fieldNames = Utils.proxiedPropertiesOf(this);
 
   isValid(prefix: string): [boolean, string[]] {
-    const isValidMinutes: boolean = (
-      Utils.required(this.minutes) &&
-      (this.minutes >= 0 && this.minutes <= ValveDurationConfiguration.MINUTES_MAX_VALUE)
-    );
+    const isValidMinutes: boolean = Utils.isValidDurationComponent(this.minutes, ValveDurationConfiguration.MINUTES_MAX_VALUE);
 
-    // Do not exceed maximum value (MINUTES_MAX_VALUE)
+    // At the cap, lower units are ignored and normalized before validation.
     if (isValidMinutes && this.minutes === ValveDurationConfiguration.MINUTES_MAX_VALUE) {
       this.seconds = 0;
     }
 
-    const isValidSeconds: boolean = (
-      Utils.required(this.seconds) &&
-      (this.seconds >= 0 && this.seconds <= ValveDurationConfiguration.SECONDS_MAX_VALUE)
-    );
+    const isValidSeconds: boolean = Utils.isValidDurationComponent(this.seconds, ValveDurationConfiguration.SECONDS_MAX_VALUE);
 
     if (!isValidMinutes) this.errorFields.push(prefix + '.' + this.fieldNames.minutes);
     if (!isValidSeconds) this.errorFields.push(prefix + '.' + this.fieldNames.seconds);
