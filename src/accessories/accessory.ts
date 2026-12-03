@@ -169,6 +169,7 @@ export abstract class Accessory extends CharacteristicUtils {
     case ServiceType.LockMechanism: { accessoryTypeName = 'Lock'; break; }
     case ServiceType.Microphone: { accessoryTypeName = 'Microphone'; break; }
     case ServiceType.SecuritySystem: { accessoryTypeName = 'SecuritySystem'; break; }
+    case ServiceType.Slats: { accessoryTypeName = 'Slats'; break; }
     case ServiceType.SmartSpeaker: { accessoryTypeName = 'SmartSpeaker'; break; }
     case ServiceType.Speaker: { accessoryTypeName = 'Speaker'; break; }
     case ServiceType.Switch: { accessoryTypeName = 'Switch'; break; }

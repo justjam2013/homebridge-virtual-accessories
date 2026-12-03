@@ -53,10 +53,12 @@ For Matter support, check out , [Virtual Matter Accessories For Homebridge](http
     - [Lock](#lock)
     - [Microphone](#microphone)
     - [Security System](#security-system)
+    - [Slats](#slats)
     - [Speaker](#speaker)
     - [Television](#television)
     - [Valve](#valve)
     - [Window Covering - Blinds, Shades](#window-covering---blinds-shades)
+    - [Window Covering with tilt - Venetian Blinds](#window-covering-with-tilt---venetian-blinds)
     - [Window](#window)
     - [Switch](#switch)
       - [Switch with reset timer](#switch-with-reset-timer)
@@ -115,11 +117,12 @@ Currently, these are the implemented virtual accessories:
 -   **Lock.** Allows you to create a virtual lock. Generates an Apple Home notification when the accessory's state changes. This will also create a HomeKey card in the Wallet app. This card is non-functional as it requires some piece of hardware to complete the loop. Also see the [note below](#issues-with-homekit) regarding issues with HomeKey.
 -   **Microphone.** Allows you to create a virtual microphone.
 -   **Security System.** Allows you to create a virtual security system. Generates am Apple Home notification when the accessory's state changes. The Security System can be put in a triggered state via a [webhook call](#webhook-service-configuration). A [webhook endpoint](#webhook-service-configuration) is also available for a panic alarm.
+-   **Slats.** Allows you to create virtual horizontal or vertical slats with an adjustable tilt angle and swing mode.
 -   **Speaker.** Allows you to create a virtual speaker.
 -   **Television.** Allows you to create a virtual television.
 -   **Valve.** Allows you to create different types of virtual valves: generic, irrigation, shower head, or water faucet.
 -   **Window.** Allows you to create a virtual window.
--   **Window Covering.** Allows you to create virtual blinds and shades.
+-   **Window Covering.** Allows you to create virtual blinds and shades, optionally with horizontal and/or vertical tilting slats.
 -   **Switch.** Allows you to create a number of different types of virtual switches.
     - **Plain old switches.** What it says on the label.
     - **Normally on/off switches.** The default state of the switch can be set to "on" or "off". This is also the default state when Homebridge restarts. If you pair it with a timer, the switch will revert back to the default state when the timer expires.
@@ -548,6 +551,29 @@ These are example configurations of the virtual accessories and provided for ref
     "platform": "VirtualAccessoriesForHomebridge"
 ```
 
+### Slats
+
+```json
+    "name": "Virtual Accessories Platform",
+    "devices": [
+        {
+            "accessoryID": "1234567",
+            "accessoryName": "My Slats",
+            "accessoryType": "slats",
+            "accessoryIsStateful": true,
+            "slats": {
+                "slatType": "horizontal",
+                "defaultSwingMode": "disabled",
+                "defaultTiltAngle": 0
+            }
+        }
+    ],
+    "platform": "VirtualAccessoriesForHomebridge"
+```
+
+> [!NOTE]
+> The tilt angle is in degrees, from `-90` to `90`, and defaults to `0` if not specified. The slats report `Swinging` while swing mode is enabled and `Fixed` otherwise.
+
 ### Speaker
 
 ```json
@@ -656,6 +682,33 @@ These are example configurations of the virtual accessories and provided for ref
     "platform": "VirtualAccessoriesForHomebridge"
 }
 ```
+
+### Window Covering with tilt - Venetian Blinds
+
+```json
+{
+    "name": "Virtual Accessories Platform",
+    "devices": [
+        {
+            "accessoryID": "1234567",
+            "accessoryName": "My Venetian Blinds",
+            "accessoryType": "windowcovering",
+            "accessoryIsStateful": true,
+            "windowCovering": {
+                "defaultState": "closed",
+                "transitionDuration": 3,
+                "hasHorizontalTilt": true,
+                "defaultHorizontalTiltAngle": 0,
+                "hasVerticalTilt": false
+            }
+        }
+    ],
+    "platform": "VirtualAccessoriesForHomebridge"
+}
+```
+
+> [!NOTE]
+> Horizontal and vertical tilt are independent and can be enabled separately or together. Tilt angles are in degrees, from `-90` to `90`, and the default tilt angle is `0` if not specified. Tilting is instantaneous: `transitionDuration` only applies to opening and closing.
 
 ### Window
 

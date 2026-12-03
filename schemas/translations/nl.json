@@ -223,5 +223,19 @@
   "KAJPLATS - E26/E27 - White (1055/1100/1160 lumen)": "KAJPLATS - E26/E27 - White (1055/1100/1160 lumen)",
   "KAJPLATS - E26/E27 - White (1520/1521/1600 lumen)": "KAJPLATS - E26/E27 - White (1520/1521/1600 lumen)",
   "Note: You can change the accessory order by dragging them to a new location in the list. Click the 'Save' button to update the configuration.": "Opmerking: U kunt de volgorde van de accessoires wijzigen door ze naar een nieuwe locatie in de lijst te slepen. Klik op de knop ‘Opslaan’ om de configuratie bij te werken.",
-  "Platform": "Platform"
+  "Platform": "Platform",
+  "Horizontal Tilt": "Horizontale Kanteling",
+  "Blinds have adjustable horizontal slats": "Jaloezieën hebben verstelbare horizontale lamellen",
+  "Default Horizontal Tilt Angle": "Standaard Horizontale Kantelhoek",
+  "Vertical Tilt": "Verticale Kanteling",
+  "Blinds have adjustable vertical slats": "Jaloezieën hebben verstelbare verticale lamellen",
+  "Default Vertical Tilt Angle": "Standaard Verticale Kantelhoek",
+  "Tilt angle in degrees, from -90 to 90 (default: 0)": "Kantelhoek in graden, van -90 tot 90 (standaard: 0)",
+  "Slats": "Lamellen",
+  "Slat Type *": "Lameltype *",
+  "Horizontal": "Horizontaal",
+  "Vertical": "Verticaal",
+  "Default Swing Mode": "Standaard Zwenkmodus",
+  "Disabled": "Uitgeschakeld",
+  "Default Tilt Angle": "Standaard Kantelhoek"
 }

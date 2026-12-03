@@ -184,6 +184,11 @@ export class Utils {
     return (value >= 0 && value <= 360);
   }
 
+  // HomeKit tilt angles are whole degrees from -90 to 90
+  static isTiltAngle(value: number): boolean {
+    return (Number.isInteger(value) && value >= -90 && value <= 90);
+  }
+
   static isValidTransition(value: number): boolean {
     return (value >= 0);
   }

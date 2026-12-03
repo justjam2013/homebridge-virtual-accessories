@@ -404,6 +404,24 @@ export class CharacteristicUtils {
     return this.updateCharacteristicValue(CharacteristicType.SleepDiscoveryMode, value) as number;
   }
 
+  // SwingMode
+
+  getSwingMode(): number {
+    return this.getCharacteristicValue(CharacteristicType.SwingMode) as number;
+  }
+
+  setSwingMode(
+    value: number,
+  ): number {
+    return this.setCharacteristicValue(CharacteristicType.SwingMode, value) as number;
+  }
+
+  updateSwingMode(
+    value: number,
+  ): number {
+    return this.updateCharacteristicValue(CharacteristicType.SwingMode, value) as number;
+  }
+
   // TemperatureDisplayUnits
 
   getTemperatureDisplayUnits(): number {
@@ -832,6 +850,158 @@ export class CharacteristicUtils {
     value: number,
   ): number {
     return this.updateCharacteristicValue(CharacteristicType.SecuritySystemTargetState, value) as number;
+  }
+
+  //
+  // ****************************** Slats ******************************
+  //
+
+  // CurrentSlatState
+
+  getCurrentSlatState(): number {
+    return this.getCharacteristicValue(CharacteristicType.CurrentSlatState) as number;
+  }
+
+  setCurrentSlatState(
+    value: number,
+  ): number {
+    return this.setCharacteristicValue(CharacteristicType.CurrentSlatState, value) as number;
+  }
+
+  updateCurrentSlatState(
+    value: number,
+  ): number {
+    return this.updateCharacteristicValue(CharacteristicType.CurrentSlatState, value) as number;
+  }
+
+  // SlatType
+
+  getSlatType(): number {
+    return this.getCharacteristicValue(CharacteristicType.SlatType) as number;
+  }
+
+  setSlatType(
+    value: number,
+  ): number {
+    return this.setCharacteristicValue(CharacteristicType.SlatType, value) as number;
+  }
+
+  updateSlatType(
+    value: number,
+  ): number {
+    return this.updateCharacteristicValue(CharacteristicType.SlatType, value) as number;
+  }
+
+  // CurrentTiltAngle
+
+  getCurrentTiltAngle(): number {
+    return this.getCharacteristicValue(CharacteristicType.CurrentTiltAngle) as number;
+  }
+
+  setCurrentTiltAngle(
+    value: number,
+  ): number {
+    return this.setCharacteristicValue(CharacteristicType.CurrentTiltAngle, value) as number;
+  }
+
+  updateCurrentTiltAngle(
+    value: number,
+  ): number {
+    return this.updateCharacteristicValue(CharacteristicType.CurrentTiltAngle, value) as number;
+  }
+
+  // TargetTiltAngle
+
+  getTargetTiltAngle(): number {
+    return this.getCharacteristicValue(CharacteristicType.TargetTiltAngle) as number;
+  }
+
+  setTargetTiltAngle(
+    value: number,
+  ): number {
+    return this.setCharacteristicValue(CharacteristicType.TargetTiltAngle, value) as number;
+  }
+
+  updateTargetTiltAngle(
+    value: number,
+  ): number {
+    return this.updateCharacteristicValue(CharacteristicType.TargetTiltAngle, value) as number;
+  }
+
+  //
+  // ****************************** Window Covering ******************************
+  //
+
+  // CurrentHorizontalTiltAngle
+
+  getCurrentHorizontalTiltAngle(): number {
+    return this.getCharacteristicValue(CharacteristicType.CurrentHorizontalTiltAngle) as number;
+  }
+
+  setCurrentHorizontalTiltAngle(
+    value: number,
+  ): number {
+    return this.setCharacteristicValue(CharacteristicType.CurrentHorizontalTiltAngle, value) as number;
+  }
+
+  updateCurrentHorizontalTiltAngle(
+    value: number,
+  ): number {
+    return this.updateCharacteristicValue(CharacteristicType.CurrentHorizontalTiltAngle, value) as number;
+  }
+
+  // TargetHorizontalTiltAngle
+
+  getTargetHorizontalTiltAngle(): number {
+    return this.getCharacteristicValue(CharacteristicType.TargetHorizontalTiltAngle) as number;
+  }
+
+  setTargetHorizontalTiltAngle(
+    value: number,
+  ): number {
+    return this.setCharacteristicValue(CharacteristicType.TargetHorizontalTiltAngle, value) as number;
+  }
+
+  updateTargetHorizontalTiltAngle(
+    value: number,
+  ): number {
+    return this.updateCharacteristicValue(CharacteristicType.TargetHorizontalTiltAngle, value) as number;
+  }
+
+  // CurrentVerticalTiltAngle
+
+  getCurrentVerticalTiltAngle(): number {
+    return this.getCharacteristicValue(CharacteristicType.CurrentVerticalTiltAngle) as number;
+  }
+
+  setCurrentVerticalTiltAngle(
+    value: number,
+  ): number {
+    return this.setCharacteristicValue(CharacteristicType.CurrentVerticalTiltAngle, value) as number;
+  }
+
+  updateCurrentVerticalTiltAngle(
+    value: number,
+  ): number {
+    return this.updateCharacteristicValue(CharacteristicType.CurrentVerticalTiltAngle, value) as number;
+  }
+
+  // TargetVerticalTiltAngle
+
+  getTargetVerticalTiltAngle(): number {
+    return this.getCharacteristicValue(CharacteristicType.TargetVerticalTiltAngle) as number;
+  }
+
+  setTargetVerticalTiltAngle(
+    value: number,
+  ): number {
+    return this.setCharacteristicValue(CharacteristicType.TargetVerticalTiltAngle, value) as number;
+  }
+
+  updateTargetVerticalTiltAngle(
+    value: number,
+  ): number {
+    return this.updateCharacteristicValue(CharacteristicType.TargetVerticalTiltAngle, value) as number;
   }
 
   // ************************************************************************************************************************
