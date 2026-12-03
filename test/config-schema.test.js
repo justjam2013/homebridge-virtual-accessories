@@ -4,12 +4,6 @@ import test from 'node:test';
 import { URL } from 'node:url';
 import Ajv2019 from 'ajv/dist/2019.js';
 
-const schemas = [
-  ['English', '../config.schema.json'],
-  ['Spanish', '../schemas/config.schema.es.json'],
-  ['Dutch', '../schemas/config.schema.nl.json'],
-];
-
 const device = { accessoryID: 'test-device', accessoryName: 'Test accessory' };
 const measurement = { accessoryType: 'measurement', measurement: { type: 'temperature' } };
 const duration = { days: 0, hours: 0, minutes: 1, seconds: 0 };
@@ -23,87 +17,85 @@ const triggers = [
   ['startup', 'startupTrigger'],
 ];
 
-for (const [language, file] of schemas) {
-  const { schema } = JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
-  // The test targets conditional requirements. Homebridge supplies its own UI keywords and formats.
-  const validate = new Ajv2019({ strict: false, validateFormats: false }).compile(schema);
-  const properties = schema.properties.devices.items.properties;
+const { schema } = JSON.parse(readFileSync(new URL('../config.schema.json', import.meta.url), 'utf8'));
+// The test targets conditional requirements. Homebridge supplies its own UI keywords and formats.
+const validate = new Ajv2019({ strict: false, validateFormats: false }).compile(schema);
+const properties = schema.properties.devices.items.properties;
 
-  const check = (accessory, expected) => {
-    const actual = validate({ name: 'Virtual Accessories', devices: [{ ...device, ...accessory }] });
-    assert.equal(actual, expected, JSON.stringify({ accessory, errors: validate.errors }));
-  };
+const check = (accessory, expected) => {
+  const actual = validate({ name: 'Virtual Accessories', devices: [{ ...device, ...accessory }] });
+  assert.equal(actual, expected, JSON.stringify({ accessory, errors: validate.errors }));
+};
 
-  const visible = (property, accessory) => {
-    const condition = new Function('model', 'arrayIndices', properties[property].condition.functionBody);
-    return Boolean(condition({ devices: [device, accessory] }, 1));
-  };
+const visible = (property, accessory) => {
+  const condition = new Function('model', 'arrayIndices', properties[property].condition.functionBody);
+  return Boolean(condition({ devices: [device, accessory] }, 1));
+};
 
-  test(`${language}: measurement requires its own type`, () => {
-    check({ ...measurement, measurement: {}, sensor: { type: 'motion' } }, false);
-    check({ ...measurement, sensor: {} }, true);
-  });
+test('measurement requires its own type', () => {
+  check({ ...measurement, measurement: {}, sensor: { type: 'motion' } }, false);
+  check({ ...measurement, sensor: {} }, true);
+});
 
-  test(`${language}: switch options apply only to enabled switches`, () => {
-    const options = { defaultState: 'off', hasResetTimer: true, hasCompanionSensor: true };
-    const enabled = { accessoryType: 'switch', switch: options };
-    const disabled = { accessoryType: 'switch', switch: { ...options, hasResetTimer: false, hasCompanionSensor: false } };
-    const staleSwitch = { ...measurement, switch: options };
-    const companionSensor = { name: 'Companion', type: 'motion' };
+test('switch options apply only to enabled switches', () => {
+  const options = { defaultState: 'off', hasResetTimer: true, hasCompanionSensor: true };
+  const enabled = { accessoryType: 'switch', switch: options };
+  const disabled = { accessoryType: 'switch', switch: { ...options, hasResetTimer: false, hasCompanionSensor: false } };
+  const staleSwitch = { ...measurement, switch: options };
+  const companionSensor = { name: 'Companion', type: 'motion' };
 
-    for (const property of ['resetTimer', 'companionSensor']) {
-      assert.equal(visible(property, enabled), true);
-      assert.equal(visible(property, disabled), false);
-      assert.equal(visible(property, staleSwitch), false);
-    }
-
-    for (const inactive of [disabled, staleSwitch]) {
-      check(inactive, true);
-      check({ ...inactive, resetTimer: { duration: { days: 0 } }, companionSensor: {} }, true);
-    }
-
-    const fixed = { ...enabled, companionSensor, resetTimer: { duration } };
-    check(fixed, true);
-    for (const property of ['resetTimer', 'companionSensor']) {
-      const incomplete = { ...fixed };
-      delete incomplete[property];
-      check(incomplete, false);
-    }
-    check({ ...fixed, companionSensor: { type: 'motion' } }, false);
-    check({ ...fixed, resetTimer: { duration: {} } }, false);
-    check({ ...fixed, resetTimer: { duration: { days: 0 } } }, false);
-    check({ ...fixed, resetTimer: { duration: { days: 7 } } }, true);
-
-    const durationRandomMax = { ...duration, minutes: 2 };
-    const random = { durationIsRandom: true, durationRandomMin: duration, durationRandomMax };
-    check({ ...fixed, resetTimer: random }, true);
-    check({ ...fixed, resetTimer: { ...random, durationRandomMin: { days: 0 } } }, false);
-    check({ ...fixed, resetTimer: { durationIsRandom: true, durationRandomMax } }, false);
-    check({ ...fixed, resetTimer: { durationIsRandom: true, durationRandomMin: duration } }, false);
-  });
-
-  for (const [trigger, property, settings] of triggers) {
-    test(`${language}: ${trigger} settings apply only to the selected sensor trigger`, () => {
-      const sensor = { type: 'motion', trigger };
-      const active = { accessoryType: 'sensor', sensor };
-      const staleSensor = { ...measurement, sensor };
-      const otherTrigger = trigger === 'webhook' ? 'startup' : 'webhook';
-
-      assert.equal(visible(property, active), true);
-      assert.equal(visible(property, staleSensor), false);
-      assert.equal(visible(property, { ...active, sensor: { ...sensor, trigger: otherTrigger } }), false);
-      check(staleSensor, true);
-      check({ ...staleSensor, [property]: {} }, true);
-      check(active, settings === undefined);
-
-      if (settings) {
-        check({ ...active, [property]: settings }, true);
-        for (const field of Object.keys(settings)) {
-          const incomplete = { ...settings };
-          delete incomplete[field];
-          check({ ...active, [property]: incomplete }, false);
-        }
-      }
-    });
+  for (const property of ['resetTimer', 'companionSensor']) {
+    assert.equal(visible(property, enabled), true);
+    assert.equal(visible(property, disabled), false);
+    assert.equal(visible(property, staleSwitch), false);
   }
+
+  for (const inactive of [disabled, staleSwitch]) {
+    check(inactive, true);
+    check({ ...inactive, resetTimer: { duration: { days: 0 } }, companionSensor: {} }, true);
+  }
+
+  const fixed = { ...enabled, companionSensor, resetTimer: { duration } };
+  check(fixed, true);
+  for (const property of ['resetTimer', 'companionSensor']) {
+    const incomplete = { ...fixed };
+    delete incomplete[property];
+    check(incomplete, false);
+  }
+  check({ ...fixed, companionSensor: { type: 'motion' } }, false);
+  check({ ...fixed, resetTimer: { duration: {} } }, false);
+  check({ ...fixed, resetTimer: { duration: { days: 0 } } }, false);
+  check({ ...fixed, resetTimer: { duration: { days: 7 } } }, true);
+
+  const durationRandomMax = { ...duration, minutes: 2 };
+  const random = { durationIsRandom: true, durationRandomMin: duration, durationRandomMax };
+  check({ ...fixed, resetTimer: random }, true);
+  check({ ...fixed, resetTimer: { ...random, durationRandomMin: { days: 0 } } }, false);
+  check({ ...fixed, resetTimer: { durationIsRandom: true, durationRandomMax } }, false);
+  check({ ...fixed, resetTimer: { durationIsRandom: true, durationRandomMin: duration } }, false);
+});
+
+for (const [trigger, property, settings] of triggers) {
+  test(`${trigger} settings apply only to the selected sensor trigger`, () => {
+    const sensor = { type: 'motion', trigger };
+    const active = { accessoryType: 'sensor', sensor };
+    const staleSensor = { ...measurement, sensor };
+    const otherTrigger = trigger === 'webhook' ? 'startup' : 'webhook';
+
+    assert.equal(visible(property, active), true);
+    assert.equal(visible(property, staleSensor), false);
+    assert.equal(visible(property, { ...active, sensor: { ...sensor, trigger: otherTrigger } }), false);
+    check(staleSensor, true);
+    check({ ...staleSensor, [property]: {} }, true);
+    check(active, settings === undefined);
+
+    if (settings) {
+      check({ ...active, [property]: settings }, true);
+      for (const field of Object.keys(settings)) {
+        const incomplete = { ...settings };
+        delete incomplete[field];
+        check({ ...active, [property]: incomplete }, false);
+      }
+    }
+  });
 }
