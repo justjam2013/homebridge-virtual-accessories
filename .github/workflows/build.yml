@@ -26,7 +26,11 @@ jobs:
       - name: Verify generated schemas
         run: |
           npm run generate-schemas
-          git diff --exit-code -- schemas
+          schema_changes=$(git status --porcelain --untracked-files=all -- schemas)
+          if [ -n "$schema_changes" ]; then
+            printf '%s\n' "$schema_changes"
+            exit 1
+          fi
 
       - name: Lint the project
         run: npm run lint

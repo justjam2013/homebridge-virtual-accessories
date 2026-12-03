@@ -75,6 +75,48 @@ test('switch options apply only to enabled switches', () => {
   check({ ...fixed, resetTimer: { durationIsRandom: true, durationRandomMin: duration } }, false);
 });
 
+test('changing reset timer mode requires only the newly active durations', () => {
+  const accessory = { accessoryType: 'switch', switch: { defaultState: 'off', hasResetTimer: true } };
+  const complete = { duration, durationRandomMin: duration, durationRandomMax: { ...duration, minutes: 2 } };
+  const incomplete = { days: 0 };
+
+  const fixedToRandom = { ...complete, duration: incomplete };
+  check({ ...accessory, resetTimer: { ...fixedToRandom, durationIsRandom: false } }, false);
+  check({ ...accessory, resetTimer: { ...fixedToRandom, durationIsRandom: true } }, true);
+
+  for (const key of ['durationRandomMin', 'durationRandomMax']) {
+    const randomToFixed = { ...complete, [key]: incomplete };
+    check({ ...accessory, resetTimer: { ...randomToFixed, durationIsRandom: true } }, false);
+    check({ ...accessory, resetTimer: { ...randomToFixed, durationIsRandom: false } }, true);
+  }
+
+  const invalidInactiveDuration = { ...complete, durationIsRandom: true, duration: { ...duration, hours: '0' } };
+  check({ ...accessory, resetTimer: invalidInactiveDuration }, false);
+  check({ ...accessory, resetTimer: { ...complete, durationRandomMax: { ...duration, hours: 24 } } }, false);
+});
+
+const accessoryRequirements = [
+  ['filtermaintenance', 'filterMaintenance', { lifespan: { days: 0 } }, { lifespan: duration }],
+  ['heatercooler', 'heaterCooler', { type: 'heater', temperatureDisplayUnits: 'celsius' }, { heatingThresholdCelsius: 20 }],
+  ['humidifierdehumidifier', 'humidifierDehumidifier', { type: 'humidifier' }, { humidifierThreshold: 40 }],
+  ['lightbulb', 'lightbulb', { defaultState: 'off', type: 'white' }, { brightness: 50 }],
+  ['thermostat', 'thermostat', { temperatureDisplayUnits: 'celsius' }, { heatingThresholdCelsius: 20, coolingThresholdCelsius: 25 }],
+  ['valve', 'valve', { type: 'generic', duration: { minutes: 1 } }, { duration: { minutes: 1, seconds: 0 } }],
+];
+
+for (const [accessoryType, property, incomplete, completion] of accessoryRequirements) {
+  test(`${property} conditional requirements apply only to the active accessory`, () => {
+    check({ ...measurement, [property]: incomplete }, true);
+    check({ accessoryType, [property]: incomplete }, false);
+    check({ accessoryType, [property]: { ...incomplete, ...completion } }, true);
+  });
+}
+
+test('inactive accessory settings still enforce supplied ranges and patterns', () => {
+  check({ ...measurement, filterMaintenance: { lifespan: { days: 31 } } }, false);
+  check({ ...measurement, cronTrigger: { pattern: 'invalid cron pattern' } }, false);
+});
+
 for (const [trigger, property, settings] of triggers) {
   test(`${trigger} settings apply only to the selected sensor trigger`, () => {
     const sensor = { type: 'motion', trigger };
