@@ -4,8 +4,6 @@ import { CharacteristicType, ServiceType, VirtualAccessoriesPlatform } from '../
 import { AccessoryConfiguration } from '../configuration/configurationAccessory.js';
 import { Accessory } from './accessory.js';
 
-import { SlatSwingMode, SlatType } from '../configuration/schema.js';
-
 /**
  * Slats - Accessory implementation
  */
@@ -26,10 +24,10 @@ export class Slats extends Accessory {
     const slatsConfiguration = this.accessoryConfiguration.slats;
 
     // Default state
-    const slatType: number = (slatsConfiguration.slatType === SlatType.Vertical) ?
+    const SlatType: number = (slatsConfiguration.slatType === 'vertical') ?
       Slats.VERTICAL :
       Slats.HORIZONTAL;
-    let SwingMode: number = (slatsConfiguration.defaultSwingMode === SlatSwingMode.Enabled) ?
+    let SwingMode: number = (slatsConfiguration.defaultSwingMode === 'enabled') ?
       Slats.SWING_ENABLED :
       Slats.SWING_DISABLED;
     let TiltAngle: number = slatsConfiguration.defaultTiltAngle ?? Slats.DEFAULT_TILT_ANGLE;
@@ -50,13 +48,16 @@ export class Slats extends Accessory {
     }
 
     // Update the initial state of the accessory
-    this.updateSlatType(slatType);
-    this.updateSwingMode(SwingMode);
-    this.updateCurrentSlatState(Slats.slatStateForSwingMode(SwingMode));
-    this.updateCurrentTiltAngle(TiltAngle);
-    this.updateTargetTiltAngle(TiltAngle);
+    this.setSlatType(SlatType);
+    this.setSwingMode(SwingMode);
+    this.setCurrentSlatState(Slats.slatStateForSwingMode(SwingMode));
+    this.setCurrentTiltAngle(TiltAngle);
+    this.setTargetTiltAngle(TiltAngle);
 
     // Last register handlers
+
+    this.service.getCharacteristic(CharacteristicType.SlatType)
+      .onGet(this.getSlatTypeHandler.bind(this));
 
     this.service.getCharacteristic(CharacteristicType.CurrentSlatState)
       .onGet(this.getCurrentSlatStateHandler.bind(this));
@@ -77,22 +78,31 @@ export class Slats extends Accessory {
   // ****************************** Handlers ******************************
   //
 
+  // SlatType
+
+  async getSlatTypeHandler(): Promise<CharacteristicValue> {
+    const SlatType: number = this.getSlatType();
+    this.log.debug(`[${this.accessoryName}] Getting Slat Type: ${Slats.getSlatTypeName(SlatType)}`);
+
+    return SlatType;
+  }
+
   // CurrentSlatState
 
   async getCurrentSlatStateHandler(): Promise<CharacteristicValue> {
-    const currentSlatState: number = this.getCurrentSlatState();
-    this.log.debug(`[${this.accessoryName}] Getting Current Slat State: ${Slats.getSlatStateName(currentSlatState)}`);
+    const CurrentSlatState: number = this.getCurrentSlatState();
+    this.log.debug(`[${this.accessoryName}] Getting Current Slat State: ${Slats.getSlatStateName(CurrentSlatState)}`);
 
-    return currentSlatState;
+    return CurrentSlatState;
   }
 
   // SwingMode
 
   async getSwingModeHandler(): Promise<CharacteristicValue> {
-    const swingMode: number = this.getSwingMode();
-    this.log.debug(`[${this.accessoryName}] Getting Swing Mode: ${Slats.getSwingModeName(swingMode)}`);
+    const SwingMode: number = this.getSwingMode();
+    this.log.debug(`[${this.accessoryName}] Getting Swing Mode: ${Slats.getSwingModeName(SwingMode)}`);
 
-    return swingMode;
+    return SwingMode;
   }
 
   async setSwingModeHandler(value: CharacteristicValue) {
@@ -109,19 +119,19 @@ export class Slats extends Accessory {
   // CurrentTiltAngle
 
   async getCurrentTiltAngleHandler(): Promise<CharacteristicValue> {
-    const currentTiltAngle: number = this.getCurrentTiltAngle();
-    this.log.debug(`[${this.accessoryName}] Getting Current Tilt Angle: ${currentTiltAngle}°`);
+    const CurrentTiltAngle: number = this.getCurrentTiltAngle();
+    this.log.debug(`[${this.accessoryName}] Getting Current Tilt Angle: ${CurrentTiltAngle}°`);
 
-    return currentTiltAngle;
+    return CurrentTiltAngle;
   }
 
   // TargetTiltAngle
 
   async getTargetTiltAngleHandler(): Promise<CharacteristicValue> {
-    const targetTiltAngle: number = this.getTargetTiltAngle();
-    this.log.debug(`[${this.accessoryName}] Getting Target Tilt Angle: ${targetTiltAngle}°`);
+    const TargetTiltAngle: number = this.getTargetTiltAngle();
+    this.log.debug(`[${this.accessoryName}] Getting Target Tilt Angle: ${TargetTiltAngle}°`);
 
-    return targetTiltAngle;
+    return TargetTiltAngle;
   }
 
   async setTargetTiltAngleHandler(value: CharacteristicValue) {
@@ -163,6 +173,19 @@ export class Slats extends Accessory {
 
   private static slatStateForSwingMode(swingMode: number): number {
     return (swingMode === Slats.SWING_ENABLED) ? Slats.SWINGING : Slats.FIXED;
+  }
+
+  static getSlatTypeName(type: number): string {
+    let name: string;
+
+    switch (type) {
+    case undefined: { name = 'undefined'; break; }
+    case Slats.HORIZONTAL: { name = 'HORIZONTAL'; break; }
+    case Slats.VERTICAL: { name = 'VERTICAL'; break; }
+    default: { name = type.toString(); }
+    }
+
+    return name;
   }
 
   static getSlatStateName(state: number): string {

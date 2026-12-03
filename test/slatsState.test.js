@@ -14,12 +14,15 @@ function slats(t, slatsConfiguration = {}, accessoryIsStateful = true) {
   });
 }
 
-test('slats use the configured slat type and defaults', (t) => {
+test('slats use the configured slat type and defaults', async (t) => {
   const fixture = slats(t, { slatType: 'vertical' });
   const accessory = fixture.create();
 
   assert.equal(accessory.service.UUID, hap.Service.Slats.UUID);
   assert.equal(accessory.getSlatType(), SlatType.VERTICAL);
+  const slatType = accessory.service.getCharacteristic(SlatType);
+  assert.equal(typeof slatType.getHandler, 'function', 'SlatType has a read handler');
+  assert.equal(await slatType.handleGetRequest(), SlatType.VERTICAL);
   assert.equal(accessory.getSwingMode(), SwingMode.SWING_DISABLED);
   assert.equal(accessory.getCurrentSlatState(), CurrentSlatState.FIXED);
   assert.equal(accessory.getCurrentTiltAngle(), 0);

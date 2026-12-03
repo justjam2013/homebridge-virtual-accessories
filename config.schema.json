@@ -987,23 +987,8 @@
             },
             "windowCovering": {
               "title": "Window Covering",
-              "type": "object",
+              "$ref": "#/$defs/doorAndWindowAccessory",
               "properties": {
-                "defaultState": {
-                  "title": "Default State *",
-                  "type": "string",
-                  "oneOf": [
-                    { "title": "Closed", "enum": ["closed"] },
-                    { "title": "Open", "enum": ["open"] }
-                  ]
-                },
-                "transitionDuration": {
-                  "title": "Transition Duration",
-                  "description": "Open & close transition duration in seconds (default: 3 seconds)",
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 60
-                },
                 "hasHorizontalTilt": {
                   "title": "Horizontal Tilt",
                   "description": "Blinds have adjustable horizontal slats",

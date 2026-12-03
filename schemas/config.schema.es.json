@@ -138,7 +138,7 @@
                 { "title": "Puerta de Garaje", "enum": ["garagedoor"] },
                 { "title": "Calefactor/Aire Acondicionado", "enum": ["heatercooler"] },
                 { "title": "Humidificador/Deshumidificador", "enum": ["humidifierdehumidifier"] },
-                { "title": "Foco", "enum": ["lightbulb"] },
+                { "title": "Bombilla", "enum": ["lightbulb"] },
                 { "title": "Cerradura", "enum": ["lock"] },
                 { "title": "Micrófono", "enum": ["microphone"] },
                 { "title": "Sistema de Seguridad", "enum": ["securitysystem"] },
@@ -159,7 +159,7 @@
               "description": "El estado del accesorio se mantiene tras reiniciar Homebridge",
               "type": "boolean",
               "condition": {
-                "functionBody": "return ['airpurifier', 'door', 'fan', 'garagedoor', 'heatercooler', 'humidifierdehumidifier', 'lightbulb', 'lock', 'measurement', 'securitysystem', 'slats', 'speaker', 'switch', 'television', 'thermostat', 'valve', 'window', 'windowcovering'].includes(model.devices[arrayIndices].accessoryType) || (['sensor'].includes(model.devices[arrayIndices].accessoryType) && model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'webhook');"
+                "functionBody": "return ['airpurifier', 'door', 'fan', 'garagedoor', 'heatercooler', 'humidifierdehumidifier', 'lightbulb', 'lock', 'securitysystem', 'slats', 'speaker', 'switch', 'television', 'thermostat', 'valve', 'window', 'windowcovering'].includes(model.devices[arrayIndices].accessoryType);"
               }
             },
             "airPurifier": {
@@ -563,7 +563,7 @@
               ]
             },
             "lightbulb": {
-              "title": "Foco",
+              "title": "Bombilla",
               "type": "object",
               "properties": {
                 "defaultState": {
@@ -578,8 +578,8 @@
                   "title": "Tipo *",
                   "type": "string",
                   "oneOf": [
-                    { "title": "Blanco", "enum": ["white"] },
-                    { "title": "Blanco Ambiente", "enum": ["ambiance"] },
+                    { "title": "Blanca", "enum": ["white"] },
+                    { "title": "Blanca Ambiente", "enum": ["ambiance"] },
                     { "title": "Color", "enum": ["color"] }
                   ]
                 },
@@ -705,7 +705,7 @@
               "type": "object",
               "properties": {
                 "armedModesTitle": {
-                  "title": "Modos de Armado",
+                  "title": "Modos Armados",
                   "description": "Modos del sistema de seguridad (Se requieren 'Fuera de Casa' y 'En Casa')",
                   "type": "object",
                   "properties": {}
@@ -987,23 +987,8 @@
             },
             "windowCovering": {
               "title": "Cortina/Persiana",
-              "type": "object",
+              "$ref": "#/$defs/doorAndWindowAccessory",
               "properties": {
-                "defaultState": {
-                  "title": "Estado Predeterminado *",
-                  "type": "string",
-                  "oneOf": [
-                    { "title": "Cerrado", "enum": ["closed"] },
-                    { "title": "Abierto", "enum": ["open"] }
-                  ]
-                },
-                "transitionDuration": {
-                  "title": "Duración de la Transición",
-                  "description": "Duración de la transición de apertura y cierre en segundos (predeterminado: 3 segundos)",
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 60
-                },
                 "hasHorizontalTilt": {
                   "title": "Inclinación Horizontal",
                   "description": "Las persianas tienen lamas horizontales ajustables",
@@ -1049,7 +1034,7 @@
                   "type": "string",
                   "oneOf": [
                     { "title": "Contacto", "enum": ["contact"] },
-                    { "title": "Fuga (crítica)", "enum": ["leak"] },
+                    { "title": "Fuga (crítico)", "enum": ["leak"] },
                     { "title": "Movimiento", "enum": ["motion"] },
                     { "title": "Ocupación", "enum": ["occupancy"] },
                     { "title": "Dióxido de Carbono (crítico)", "enum": ["carbonDioxide"] },
@@ -1062,7 +1047,7 @@
                   "type": "string",
                   "oneOf": [
                     { "title": "Ping al Host", "enum": ["ping"] },
-                    { "title": "Programación Cron", "enum": ["cron"] },
+                    { "title": "Cronograma Cron", "enum": ["cron"] },
                     { "title": "Eventos Solares (Amanecer/Atardecer)", "enum": ["sunevents"] },
                     { "title": "Webhook", "enum": ["webhook"] },
                     { "title": "Disparador al Iniciar Homebridge", "enum": ["startup"] },
@@ -1254,7 +1239,7 @@
               ]
             },
             "companionSensor": {
-              "title": "Sensor Complementario",
+              "title": "Sensor Compañero",
               "type": "object",
               "properties": {
                 "name": {
@@ -1268,7 +1253,7 @@
                   "type": "string",
                   "oneOf": [
                     { "title": "Contacto", "enum": ["contact"] },
-                    { "title": "Fuga (crítica)", "enum": ["leak"] },
+                    { "title": "Fuga (crítico)", "enum": ["leak"] },
                     { "title": "Movimiento", "enum": ["motion"] },
                     { "title": "Ocupación", "enum": ["occupancy"] },
                     { "title": "Dióxido de Carbono (crítico)", "enum": ["carbonDioxide"] },
@@ -1282,12 +1267,12 @@
               }
             },
             "pingTrigger": {
-              "title": "Disparador de Ping al Host",
+              "title": "Disparador Ping Host",
               "type": "object",
               "properties": {
                 "host": {
                   "title": "Host *",
-                  "description": "Dirección IP (142.250.178.4) o nombre de dominio (www.google.com) del host al que se hará ping",
+                  "description": "Dirección IP (142.250.178.4) o nombre de dominio (www.google.com) del host a hacer ping",
                   "placeholder": "192.168.0.1",
                   "type": "string"
                 },
@@ -1298,8 +1283,8 @@
                   "minimum": 0
                 },
                 "interval": {
-                  "title": "Intervalo entre Pings",
-                  "description": "Intervalo entre pings en minutos - bajo para infraestructura crítica, más alto para dispositivos no críticos (predeterminado: 1 minuto)",
+                  "title": "Intervalo entres Pings",
+                  "description": "Intervalo entres pings en minutos - bajo para infraestructura crítica, más alto para dispositivos no críticos (predeterminado: 1 minuto)",
                   "type": "integer",
                   "minimum": 1,
                   "maximum": 15
@@ -1326,7 +1311,7 @@
                   "pattern": "(^((\\*\\/)?([0-5]?[0-9])((,|-|\\/)([0-5]?[0-9]))*|\\*)\\s((\\*\\/)?((2[0-3]|1[0-9]|[0-9]|00))((,|-|\\/)(2[0-3]|1[0-9]|[0-9]|00))*|\\*)\\s((\\*\\/)?([1-9]|[12][0-9]|3[01])((,|-|\\/)([1-9]|[12][0-9]|3[01]))*|\\*)\\s((\\*\\/)?([1-9]|1[0-2])((,|-|\\/)([1-9]|1[0-2]))*|\\*|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))\\s((\\*\\/)?[0-6]((,|-|\\/)[0-6])*|\\*|00|(sun|mon|tue|wed|thu|fri|sat))$)"
                 },
                 "zoneId": {
-                  "title": "ID de Zona",
+                  "title": "Zona",
                   "description": "ID de zona (https://es.wikipedia.org/wiki/Lista_de_zonas_horarias). Por defecto, la zona del sistema",
                   "placeholder": "America/Los_Angeles",
                   "type": "string",
@@ -1387,18 +1372,18 @@
                 },
                 "latitude": {
                   "title": "Latitud *",
-                  "description": "Latitud de tu ubicación (https://www.latlong.net/)",
+                  "description": "Latitud de su ubicación (https://www.latlong.net/)",
                   "type": "string",
                   "pattern": "^[-+]?([1-8]?\\d(\\.\\d+)?|90(\\.0+)?)$"
                 },
                 "longitude": {
                   "title": "Longitud *",
-                  "description": "Longitud de tu ubicación (https://www.latlong.net/)",
+                  "description": "Longitud de su ubicación (https://www.latlong.net/)",
                   "type": "string",
                   "pattern": "^[-+]?(180(\\.0+)?|((1[0-7]\\d)|([1-9]?\\d))(\\.\\d+)?)$"
                 },
                 "zoneId": {
-                  "title": "ID de Zona",
+                  "title": "Zona",
                   "description": "ID de zona (https://es.wikipedia.org/wiki/Lista_de_zonas_horarias). Por defecto, la zona del sistema",
                   "placeholder": "America/Los_Angeles",
                   "type": "string",
@@ -1456,12 +1441,12 @@
                     { "title": "Corea", "enum": ["Korea"] },
                     { "title": "Nueva Zelanda", "enum": ["New Zealand"] },
                     { "title": "Reino Unido", "enum": ["UK"] },
-                    { "title": "EE. UU.", "enum": ["USA"] }
+                    { "title": "EE.UU", "enum": ["USA"] }
                   ]
                 },
                 "storeLocation": {
                   "title": "Ubicación de la tienda *",
-                  "description": "Ubicación de la tienda (usa el buscador de tiendas de IKEA)",
+                  "description": "Ubicación de la tienda (utilice el buscador de tiendas de IKEA)",
                   "type": "string"
                 },
                 "itemName": {
@@ -1974,7 +1959,7 @@
       },
       "": {
         "title": " ",
-        "description": "Nota: Puedes cambiar el orden de los accesorios arrastrándolos a una nueva ubicación en la lista. Haz clic en el botón «Guardar» para actualizar la configuración.",
+        "description": "Nota: Puede cambiar el orden de los accesorios arrastrándolos a una nueva ubicación en la lista. Haga clic en el botón «Guardar» para actualizar la configuración.",
         "type": "object",
         "properties": {}
       }

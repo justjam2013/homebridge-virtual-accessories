@@ -39,8 +39,8 @@ export class WindowCovering extends PositionAccessory {
       }
 
       // Update the initial state of the accessory
-      this.updateCurrentHorizontalTiltAngle(HorizontalTiltAngle);
-      this.updateTargetHorizontalTiltAngle(HorizontalTiltAngle);
+      this.setCurrentHorizontalTiltAngle(HorizontalTiltAngle);
+      this.setTargetHorizontalTiltAngle(HorizontalTiltAngle);
 
       // Register handlers
       this.service.getCharacteristic(CharacteristicType.CurrentHorizontalTiltAngle)
@@ -66,8 +66,8 @@ export class WindowCovering extends PositionAccessory {
       }
 
       // Update the initial state of the accessory
-      this.updateCurrentVerticalTiltAngle(VerticalTiltAngle);
-      this.updateTargetVerticalTiltAngle(VerticalTiltAngle);
+      this.setCurrentVerticalTiltAngle(VerticalTiltAngle);
+      this.setTargetVerticalTiltAngle(VerticalTiltAngle);
 
       // Register handlers
       this.service.getCharacteristic(CharacteristicType.CurrentVerticalTiltAngle)
@@ -90,19 +90,19 @@ export class WindowCovering extends PositionAccessory {
   // CurrentHorizontalTiltAngle
 
   async getCurrentHorizontalTiltAngleHandler(): Promise<CharacteristicValue> {
-    const currentHorizontalTiltAngle: number = this.getCurrentHorizontalTiltAngle();
-    this.log.debug(`[${this.accessoryName}] Getting Current Horizontal Tilt Angle: ${currentHorizontalTiltAngle}°`);
+    const CurrentHorizontalTiltAngle: number = this.getCurrentHorizontalTiltAngle();
+    this.log.debug(`[${this.accessoryName}] Getting Current Horizontal Tilt Angle: ${CurrentHorizontalTiltAngle}°`);
 
-    return currentHorizontalTiltAngle;
+    return CurrentHorizontalTiltAngle;
   }
 
   // TargetHorizontalTiltAngle
 
   async getTargetHorizontalTiltAngleHandler(): Promise<CharacteristicValue> {
-    const targetHorizontalTiltAngle: number = this.getTargetHorizontalTiltAngle();
-    this.log.debug(`[${this.accessoryName}] Getting Target Horizontal Tilt Angle: ${targetHorizontalTiltAngle}°`);
+    const TargetHorizontalTiltAngle: number = this.getTargetHorizontalTiltAngle();
+    this.log.debug(`[${this.accessoryName}] Getting Target Horizontal Tilt Angle: ${TargetHorizontalTiltAngle}°`);
 
-    return targetHorizontalTiltAngle;
+    return TargetHorizontalTiltAngle;
   }
 
   async setTargetHorizontalTiltAngleHandler(value: CharacteristicValue) {
@@ -119,19 +119,19 @@ export class WindowCovering extends PositionAccessory {
   // CurrentVerticalTiltAngle
 
   async getCurrentVerticalTiltAngleHandler(): Promise<CharacteristicValue> {
-    const currentVerticalTiltAngle: number = this.getCurrentVerticalTiltAngle();
-    this.log.debug(`[${this.accessoryName}] Getting Current Vertical Tilt Angle: ${currentVerticalTiltAngle}°`);
+    const CurrentVerticalTiltAngle: number = this.getCurrentVerticalTiltAngle();
+    this.log.debug(`[${this.accessoryName}] Getting Current Vertical Tilt Angle: ${CurrentVerticalTiltAngle}°`);
 
-    return currentVerticalTiltAngle;
+    return CurrentVerticalTiltAngle;
   }
 
   // TargetVerticalTiltAngle
 
   async getTargetVerticalTiltAngleHandler(): Promise<CharacteristicValue> {
-    const targetVerticalTiltAngle: number = this.getTargetVerticalTiltAngle();
-    this.log.debug(`[${this.accessoryName}] Getting Target Vertical Tilt Angle: ${targetVerticalTiltAngle}°`);
+    const TargetVerticalTiltAngle: number = this.getTargetVerticalTiltAngle();
+    this.log.debug(`[${this.accessoryName}] Getting Target Vertical Tilt Angle: ${TargetVerticalTiltAngle}°`);
 
-    return targetVerticalTiltAngle;
+    return TargetVerticalTiltAngle;
   }
 
   async setTargetVerticalTiltAngleHandler(value: CharacteristicValue) {
