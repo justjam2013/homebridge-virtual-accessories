@@ -23,6 +23,11 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Verify generated schemas
+        run: |
+          npm run generate-schemas
+          git diff --exit-code -- schemas
+
       - name: Lint the project
         run: npm run lint
 

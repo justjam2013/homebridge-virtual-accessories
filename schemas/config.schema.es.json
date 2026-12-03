@@ -138,7 +138,7 @@
                 { "title": "Puerta de Garaje", "enum": ["garagedoor"] },
                 { "title": "Calefactor/Aire Acondicionado", "enum": ["heatercooler"] },
                 { "title": "Humidificador/Deshumidificador", "enum": ["humidifierdehumidifier"] },
-                { "title": "Bombilla", "enum": ["lightbulb"] },
+                { "title": "Foco", "enum": ["lightbulb"] },
                 { "title": "Cerradura", "enum": ["lock"] },
                 { "title": "Micrófono", "enum": ["microphone"] },
                 { "title": "Sistema de Seguridad", "enum": ["securitysystem"] },
@@ -158,7 +158,7 @@
               "description": "El estado del accesorio se mantiene tras reiniciar Homebridge",
               "type": "boolean",
               "condition": {
-                "functionBody": "return ['airpurifier', 'door', 'fan', 'garagedoor', 'heatercooler', 'humidifierdehumidifier', 'lightbulb', 'lock', 'securitysystem', 'speaker', 'switch', 'television', 'thermostat', 'valve', 'window', 'windowcovering'].includes(model.devices[arrayIndices].accessoryType);"
+                "functionBody": "return ['airpurifier', 'door', 'fan', 'garagedoor', 'heatercooler', 'humidifierdehumidifier', 'lightbulb', 'lock', 'measurement', 'securitysystem', 'speaker', 'switch', 'television', 'thermostat', 'valve', 'window', 'windowcovering'].includes(model.devices[arrayIndices].accessoryType) || (['sensor'].includes(model.devices[arrayIndices].accessoryType) && model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'webhook');"
               }
             },
             "airPurifier": {
@@ -562,7 +562,7 @@
               ]
             },
             "lightbulb": {
-              "title": "Bombilla",
+              "title": "Foco",
               "type": "object",
               "properties": {
                 "defaultState": {
@@ -577,8 +577,8 @@
                   "title": "Tipo *",
                   "type": "string",
                   "oneOf": [
-                    { "title": "Blanca", "enum": ["white"] },
-                    { "title": "Blanca Ambiente", "enum": ["ambiance"] },
+                    { "title": "Blanco", "enum": ["white"] },
+                    { "title": "Blanco Ambiente", "enum": ["ambiance"] },
                     { "title": "Color", "enum": ["color"] }
                   ]
                 },
@@ -704,7 +704,7 @@
               "type": "object",
               "properties": {
                 "armedModesTitle": {
-                  "title": "Modos Armados",
+                  "title": "Modos de Armado",
                   "description": "Modos del sistema de seguridad (Se requieren 'Fuera de Casa' y 'En Casa')",
                   "type": "object",
                   "properties": {}
@@ -974,7 +974,7 @@
                   "type": "string",
                   "oneOf": [
                     { "title": "Contacto", "enum": ["contact"] },
-                    { "title": "Fuga (crítico)", "enum": ["leak"] },
+                    { "title": "Fuga (crítica)", "enum": ["leak"] },
                     { "title": "Movimiento", "enum": ["motion"] },
                     { "title": "Ocupación", "enum": ["occupancy"] },
                     { "title": "Dióxido de Carbono (crítico)", "enum": ["carbonDioxide"] },
@@ -987,7 +987,7 @@
                   "type": "string",
                   "oneOf": [
                     { "title": "Ping al Host", "enum": ["ping"] },
-                    { "title": "Cronograma Cron", "enum": ["cron"] },
+                    { "title": "Programación Cron", "enum": ["cron"] },
                     { "title": "Eventos Solares (Amanecer/Atardecer)", "enum": ["sunevents"] },
                     { "title": "Webhook", "enum": ["webhook"] },
                     { "title": "Disparador al Iniciar Homebridge", "enum": ["startup"] },
@@ -1059,9 +1059,6 @@
                       }
                     }
                   },
-                  "allOf": [
-                    { "$ref": "#/$defs/requireHoursMinutesSeconds" }
-                  ],
                   "condition": {
                     "functionBody": "return model.devices[arrayIndices].resetTimer.durationIsRandom !== true;"
                   }
@@ -1091,9 +1088,6 @@
                       }
                     }
                   },
-                  "allOf": [
-                    { "$ref": "#/$defs/requireHoursMinutesSeconds" }
-                  ],
                   "condition": {
                     "functionBody": "return model.devices[arrayIndices].resetTimer && model.devices[arrayIndices].resetTimer.durationIsRandom === true;"
                   }
@@ -1123,9 +1117,6 @@
                       }
                     }
                   },
-                  "allOf": [
-                    { "$ref": "#/$defs/requireHoursMinutesSeconds" }
-                  ],
                   "condition": {
                     "functionBody": "return model.devices[arrayIndices].resetTimer && model.devices[arrayIndices].resetTimer.durationIsRandom === true;"
                   }
@@ -1146,40 +1137,11 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].switch && model.devices[arrayIndices].switch.hasResetTimer === true;"
-              },
-              "allOf": [
-                {
-                  "if": {
-                    "properties": {
-                      "durationIsRandom": { "const": true }
-                    },
-                    "required": [ "durationIsRandom" ]
-                  },
-                  "then": {
-                    "required": [ "durationRandomMin", "durationRandomMax" ],
-                    "properties": {
-                      "durationRandomMin": {
-                        "required": [ "days" ]
-                      },
-                      "durationRandomMax": {
-                        "required": [ "days" ]
-                      }
-                    }
-                  },
-                  "else": {
-                    "required": [ "duration" ],
-                    "properties": {
-                      "duration": {
-                        "required": [ "days" ]
-                      }
-                    }
-                  }
-                }
-              ]
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'switch' && model.devices[arrayIndices].switch && model.devices[arrayIndices].switch.hasResetTimer === true;"
+              }
             },
             "companionSensor": {
-              "title": "Sensor Compañero",
+              "title": "Sensor Complementario",
               "type": "object",
               "properties": {
                 "name": {
@@ -1193,7 +1155,7 @@
                   "type": "string",
                   "oneOf": [
                     { "title": "Contacto", "enum": ["contact"] },
-                    { "title": "Fuga (crítico)", "enum": ["leak"] },
+                    { "title": "Fuga (crítica)", "enum": ["leak"] },
                     { "title": "Movimiento", "enum": ["motion"] },
                     { "title": "Ocupación", "enum": ["occupancy"] },
                     { "title": "Dióxido de Carbono (crítico)", "enum": ["carbonDioxide"] },
@@ -1203,16 +1165,16 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].switch && model.devices[arrayIndices].switch.hasCompanionSensor === true;"
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'switch' && model.devices[arrayIndices].switch && model.devices[arrayIndices].switch.hasCompanionSensor === true;"
               }
             },
             "pingTrigger": {
-              "title": "Disparador Ping Host",
+              "title": "Disparador de Ping al Host",
               "type": "object",
               "properties": {
                 "host": {
                   "title": "Host *",
-                  "description": "Dirección IP (142.250.178.4) o nombre de dominio (www.google.com) del host a hacer ping",
+                  "description": "Dirección IP (142.250.178.4) o nombre de dominio (www.google.com) del host al que se hará ping",
                   "placeholder": "192.168.0.1",
                   "type": "string"
                 },
@@ -1223,8 +1185,8 @@
                   "minimum": 0
                 },
                 "interval": {
-                  "title": "Intervalo entres Pings",
-                  "description": "Intervalo entres pings en minutos - bajo para infraestructura crítica, más alto para dispositivos no críticos (predeterminado: 1 minuto)",
+                  "title": "Intervalo entre Pings",
+                  "description": "Intervalo entre pings en minutos - bajo para infraestructura crítica, más alto para dispositivos no críticos (predeterminado: 1 minuto)",
                   "type": "integer",
                   "minimum": 1,
                   "maximum": 15
@@ -1236,7 +1198,7 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'ping';"
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'sensor' && model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'ping';"
               }
             },
             "cronTrigger": {
@@ -1251,7 +1213,7 @@
                   "pattern": "(^((\\*\\/)?([0-5]?[0-9])((,|-|\\/)([0-5]?[0-9]))*|\\*)\\s((\\*\\/)?((2[0-3]|1[0-9]|[0-9]|00))((,|-|\\/)(2[0-3]|1[0-9]|[0-9]|00))*|\\*)\\s((\\*\\/)?([1-9]|[12][0-9]|3[01])((,|-|\\/)([1-9]|[12][0-9]|3[01]))*|\\*)\\s((\\*\\/)?([1-9]|1[0-2])((,|-|\\/)([1-9]|1[0-2]))*|\\*|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))\\s((\\*\\/)?[0-6]((,|-|\\/)[0-6])*|\\*|00|(sun|mon|tue|wed|thu|fri|sat))$)"
                 },
                 "zoneId": {
-                  "title": "Zona",
+                  "title": "ID de Zona",
                   "description": "ID de zona (https://es.wikipedia.org/wiki/Lista_de_zonas_horarias). Por defecto, la zona del sistema",
                   "placeholder": "America/Los_Angeles",
                   "type": "string",
@@ -1287,7 +1249,7 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'cron';"
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'sensor' && model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'cron';"
               }
             },
             "sunEventsTrigger": {
@@ -1312,18 +1274,18 @@
                 },
                 "latitude": {
                   "title": "Latitud *",
-                  "description": "Latitud de su ubicación (https://www.latlong.net/)",
+                  "description": "Latitud de tu ubicación (https://www.latlong.net/)",
                   "type": "string",
                   "pattern": "^[-+]?([1-8]?\\d(\\.\\d+)?|90(\\.0+)?)$"
                 },
                 "longitude": {
                   "title": "Longitud *",
-                  "description": "Longitud de su ubicación (https://www.latlong.net/)",
+                  "description": "Longitud de tu ubicación (https://www.latlong.net/)",
                   "type": "string",
                   "pattern": "^[-+]?(180(\\.0+)?|((1[0-7]\\d)|([1-9]?\\d))(\\.\\d+)?)$"
                 },
                 "zoneId": {
-                  "title": "Zona",
+                  "title": "ID de Zona",
                   "description": "ID de zona (https://es.wikipedia.org/wiki/Lista_de_zonas_horarias). Por defecto, la zona del sistema",
                   "placeholder": "America/Los_Angeles",
                   "type": "string",
@@ -1336,7 +1298,7 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'sunevents';"
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'sensor' && model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'sunevents';"
               }
             },
             "webhookTrigger": {
@@ -1350,7 +1312,7 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'webhook';"
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'sensor' && model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'webhook';"
               }
             },
             "startupTrigger": {
@@ -1364,7 +1326,7 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'startup';"
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'sensor' && model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'startup';"
               }
             },
             "ikeaMatterStockTrigger": {
@@ -1381,12 +1343,12 @@
                     { "title": "Corea", "enum": ["Korea"] },
                     { "title": "Nueva Zelanda", "enum": ["New Zealand"] },
                     { "title": "Reino Unido", "enum": ["UK"] },
-                    { "title": "EE.UU", "enum": ["USA"] }
+                    { "title": "EE. UU.", "enum": ["USA"] }
                   ]
                 },
                 "storeLocation": {
                   "title": "Ubicación de la tienda *",
-                  "description": "Ubicación de la tienda (utilice el buscador de tiendas de IKEA)",
+                  "description": "Ubicación de la tienda (usa el buscador de tiendas de IKEA)",
                   "type": "string"
                 },
                 "itemName": {
@@ -1413,7 +1375,7 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'ikeamatterstock';"
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'sensor' && model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'ikeamatterstock';"
               }
             }
           },
@@ -1752,7 +1714,7 @@
               "then": {
                 "required": [ "measurement" ],
                 "properties": {
-                  "sensor": {
+                  "measurement": {
                     "required": [ "type" ]
                   }
                 }
@@ -1761,6 +1723,7 @@
             {
               "if": {
                 "properties": {
+                  "accessoryType": { "const": "switch" },
                   "switch": {
                     "properties": {
                       "hasResetTimer": { "const": true }
@@ -1768,15 +1731,66 @@
                     "required": [ "hasResetTimer" ]
                   }
                 },
-                "required": [ "switch" ]
+                "required": [ "accessoryType", "switch" ]
               },
               "then": {
-                "required": [ "resetTimer" ]
+                "required": [ "resetTimer" ],
+                "properties": {
+                  "resetTimer": {
+                    "properties": {
+                      "duration": {
+                        "allOf": [
+                          { "$ref": "#/$defs/requireHoursMinutesSeconds" }
+                        ]
+                      },
+                      "durationRandomMin": {
+                        "allOf": [
+                          { "$ref": "#/$defs/requireHoursMinutesSeconds" }
+                        ]
+                      },
+                      "durationRandomMax": {
+                        "allOf": [
+                          { "$ref": "#/$defs/requireHoursMinutesSeconds" }
+                        ]
+                      }
+                    },
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "durationIsRandom": { "const": true }
+                          },
+                          "required": [ "durationIsRandom" ]
+                        },
+                        "then": {
+                          "required": [ "durationRandomMin", "durationRandomMax" ],
+                          "properties": {
+                            "durationRandomMin": {
+                              "required": [ "days" ]
+                            },
+                            "durationRandomMax": {
+                              "required": [ "days" ]
+                            }
+                          }
+                        },
+                        "else": {
+                          "required": [ "duration" ],
+                          "properties": {
+                            "duration": {
+                              "required": [ "days" ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
               }
             },
             {
               "if": {
                 "properties": {
+                  "accessoryType": { "const": "switch" },
                   "switch": {
                     "properties": {
                       "hasCompanionSensor": { "const": true }
@@ -1784,7 +1798,7 @@
                     "required": [ "hasCompanionSensor" ]
                   }
                 },
-                "required": [ "switch" ]
+                "required": [ "accessoryType", "switch" ]
               },
               "then": {
                 "required": [ "companionSensor" ],
@@ -1798,6 +1812,7 @@
             {
               "if": {
                 "properties": {
+                  "accessoryType": { "const": "sensor" },
                   "sensor": {
                     "properties": {
                       "trigger": { "const": "ping" }
@@ -1805,7 +1820,7 @@
                     "required": [ "trigger" ]
                   }
                 },
-                "required": [ "sensor" ]
+                "required": [ "accessoryType", "sensor" ]
               },
               "then": {
                 "required": [ "pingTrigger" ],
@@ -1819,6 +1834,7 @@
             {
               "if": {
                 "properties": {
+                  "accessoryType": { "const": "sensor" },
                   "sensor": {
                     "properties": {
                       "trigger": { "const": "cron" }
@@ -1826,7 +1842,7 @@
                     "required": [ "trigger" ]
                   }
                 },
-                "required": [ "sensor" ]
+                "required": [ "accessoryType", "sensor" ]
               },
               "then": {
                 "required": [ "cronTrigger" ],
@@ -1840,6 +1856,7 @@
             {
               "if": {
                 "properties": {
+                  "accessoryType": { "const": "sensor" },
                   "sensor": {
                     "properties": {
                       "trigger": { "const": "sunevents" }
@@ -1847,7 +1864,7 @@
                     "required": [ "trigger" ]
                   }
                 },
-                "required": [ "sensor" ]
+                "required": [ "accessoryType", "sensor" ]
               },
               "then": {
                 "required": [ "sunEventsTrigger" ],
@@ -1861,6 +1878,7 @@
             {
               "if": {
                 "properties": {
+                  "accessoryType": { "const": "sensor" },
                   "sensor": {
                     "properties": {
                       "trigger": { "const": "ikeamatterstock" }
@@ -1868,7 +1886,7 @@
                     "required": [ "trigger" ]
                   }
                 },
-                "required": [ "sensor" ]
+                "required": [ "accessoryType", "sensor" ]
               },
               "then": {
                 "required": [ "ikeaMatterStockTrigger" ],
@@ -1884,7 +1902,7 @@
       },
       "": {
         "title": " ",
-        "description": "Nota: Puede cambiar el orden de los accesorios arrastrándolos a una nueva ubicación en la lista. Haga clic en el botón «Guardar» para actualizar la configuración.",
+        "description": "Nota: Puedes cambiar el orden de los accesorios arrastrándolos a una nueva ubicación en la lista. Haz clic en el botón «Guardar» para actualizar la configuración.",
         "type": "object",
         "properties": {}
       }

@@ -1059,9 +1059,6 @@
                       }
                     }
                   },
-                  "allOf": [
-                    { "$ref": "#/$defs/requireHoursMinutesSeconds" }
-                  ],
                   "condition": {
                     "functionBody": "return model.devices[arrayIndices].resetTimer.durationIsRandom !== true;"
                   }
@@ -1091,9 +1088,6 @@
                       }
                     }
                   },
-                  "allOf": [
-                    { "$ref": "#/$defs/requireHoursMinutesSeconds" }
-                  ],
                   "condition": {
                     "functionBody": "return model.devices[arrayIndices].resetTimer && model.devices[arrayIndices].resetTimer.durationIsRandom === true;"
                   }
@@ -1123,9 +1117,6 @@
                       }
                     }
                   },
-                  "allOf": [
-                    { "$ref": "#/$defs/requireHoursMinutesSeconds" }
-                  ],
                   "condition": {
                     "functionBody": "return model.devices[arrayIndices].resetTimer && model.devices[arrayIndices].resetTimer.durationIsRandom === true;"
                   }
@@ -1146,37 +1137,8 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].switch && model.devices[arrayIndices].switch.hasResetTimer === true;"
-              },
-              "allOf": [
-                {
-                  "if": {
-                    "properties": {
-                      "durationIsRandom": { "const": true }
-                    },
-                    "required": [ "durationIsRandom" ]
-                  },
-                  "then": {
-                    "required": [ "durationRandomMin", "durationRandomMax" ],
-                    "properties": {
-                      "durationRandomMin": {
-                        "required": [ "days" ]
-                      },
-                      "durationRandomMax": {
-                        "required": [ "days" ]
-                      }
-                    }
-                  },
-                  "else": {
-                    "required": [ "duration" ],
-                    "properties": {
-                      "duration": {
-                        "required": [ "days" ]
-                      }
-                    }
-                  }
-                }
-              ]
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'switch' && model.devices[arrayIndices].switch && model.devices[arrayIndices].switch.hasResetTimer === true;"
+              }
             },
             "companionSensor": {
               "title": "Companion Sensor",
@@ -1203,7 +1165,7 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].switch && model.devices[arrayIndices].switch.hasCompanionSensor === true;"
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'switch' && model.devices[arrayIndices].switch && model.devices[arrayIndices].switch.hasCompanionSensor === true;"
               }
             },
             "pingTrigger": {
@@ -1236,7 +1198,7 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'ping';"
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'sensor' && model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'ping';"
               }
             },
             "cronTrigger": {
@@ -1287,7 +1249,7 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'cron';"
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'sensor' && model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'cron';"
               }
             },
             "sunEventsTrigger": {
@@ -1336,7 +1298,7 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'sunevents';"
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'sensor' && model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'sunevents';"
               }
             },
             "webhookTrigger": {
@@ -1350,7 +1312,7 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'webhook';"
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'sensor' && model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'webhook';"
               }
             },
             "startupTrigger": {
@@ -1364,7 +1326,7 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'startup';"
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'sensor' && model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'startup';"
               }
             },
             "ikeaMatterStockTrigger": {
@@ -1413,7 +1375,7 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'ikeamatterstock';"
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'sensor' && model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'ikeamatterstock';"
               }
             }
           },
@@ -1752,7 +1714,7 @@
               "then": {
                 "required": [ "measurement" ],
                 "properties": {
-                  "sensor": {
+                  "measurement": {
                     "required": [ "type" ]
                   }
                 }
@@ -1761,6 +1723,7 @@
             {
               "if": {
                 "properties": {
+                  "accessoryType": { "const": "switch" },
                   "switch": {
                     "properties": {
                       "hasResetTimer": { "const": true }
@@ -1768,15 +1731,66 @@
                     "required": [ "hasResetTimer" ]
                   }
                 },
-                "required": [ "switch" ]
+                "required": [ "accessoryType", "switch" ]
               },
               "then": {
-                "required": [ "resetTimer" ]
+                "required": [ "resetTimer" ],
+                "properties": {
+                  "resetTimer": {
+                    "properties": {
+                      "duration": {
+                        "allOf": [
+                          { "$ref": "#/$defs/requireHoursMinutesSeconds" }
+                        ]
+                      },
+                      "durationRandomMin": {
+                        "allOf": [
+                          { "$ref": "#/$defs/requireHoursMinutesSeconds" }
+                        ]
+                      },
+                      "durationRandomMax": {
+                        "allOf": [
+                          { "$ref": "#/$defs/requireHoursMinutesSeconds" }
+                        ]
+                      }
+                    },
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "durationIsRandom": { "const": true }
+                          },
+                          "required": [ "durationIsRandom" ]
+                        },
+                        "then": {
+                          "required": [ "durationRandomMin", "durationRandomMax" ],
+                          "properties": {
+                            "durationRandomMin": {
+                              "required": [ "days" ]
+                            },
+                            "durationRandomMax": {
+                              "required": [ "days" ]
+                            }
+                          }
+                        },
+                        "else": {
+                          "required": [ "duration" ],
+                          "properties": {
+                            "duration": {
+                              "required": [ "days" ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
               }
             },
             {
               "if": {
                 "properties": {
+                  "accessoryType": { "const": "switch" },
                   "switch": {
                     "properties": {
                       "hasCompanionSensor": { "const": true }
@@ -1784,7 +1798,7 @@
                     "required": [ "hasCompanionSensor" ]
                   }
                 },
-                "required": [ "switch" ]
+                "required": [ "accessoryType", "switch" ]
               },
               "then": {
                 "required": [ "companionSensor" ],
@@ -1798,6 +1812,7 @@
             {
               "if": {
                 "properties": {
+                  "accessoryType": { "const": "sensor" },
                   "sensor": {
                     "properties": {
                       "trigger": { "const": "ping" }
@@ -1805,7 +1820,7 @@
                     "required": [ "trigger" ]
                   }
                 },
-                "required": [ "sensor" ]
+                "required": [ "accessoryType", "sensor" ]
               },
               "then": {
                 "required": [ "pingTrigger" ],
@@ -1819,6 +1834,7 @@
             {
               "if": {
                 "properties": {
+                  "accessoryType": { "const": "sensor" },
                   "sensor": {
                     "properties": {
                       "trigger": { "const": "cron" }
@@ -1826,7 +1842,7 @@
                     "required": [ "trigger" ]
                   }
                 },
-                "required": [ "sensor" ]
+                "required": [ "accessoryType", "sensor" ]
               },
               "then": {
                 "required": [ "cronTrigger" ],
@@ -1840,6 +1856,7 @@
             {
               "if": {
                 "properties": {
+                  "accessoryType": { "const": "sensor" },
                   "sensor": {
                     "properties": {
                       "trigger": { "const": "sunevents" }
@@ -1847,7 +1864,7 @@
                     "required": [ "trigger" ]
                   }
                 },
-                "required": [ "sensor" ]
+                "required": [ "accessoryType", "sensor" ]
               },
               "then": {
                 "required": [ "sunEventsTrigger" ],
@@ -1861,6 +1878,7 @@
             {
               "if": {
                 "properties": {
+                  "accessoryType": { "const": "sensor" },
                   "sensor": {
                     "properties": {
                       "trigger": { "const": "ikeamatterstock" }
@@ -1868,7 +1886,7 @@
                     "required": [ "trigger" ]
                   }
                 },
-                "required": [ "sensor" ]
+                "required": [ "accessoryType", "sensor" ]
               },
               "then": {
                 "required": [ "ikeaMatterStockTrigger" ],
