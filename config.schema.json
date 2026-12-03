@@ -268,20 +268,7 @@
                         "functionBody": "return model.devices[arrayIndices].filterMaintenance && model.devices[arrayIndices].filterMaintenance.lifespan && model.devices[arrayIndices].filterMaintenance.lifespan.days < 30;"
                       }
                     }
-                  },
-                  "allOf": [
-                    {
-                      "if": {
-                        "properties": {
-                          "days": { "maximum": 29 }
-                        },
-                        "required": [ "days" ]
-                      },
-                      "then": {
-                        "required": [ "hours", "minutes", "seconds" ]
-                      }
-                    }
-                  ]
+                  }
                 }
               },
               "condition": {
@@ -396,81 +383,7 @@
               },
               "condition": {
                 "functionBody": "return model.devices[arrayIndices].accessoryType === 'heatercooler';"
-              },
-              "allOf": [
-                {
-                  "if": {
-                    "properties": {
-                      "type": { "const": "heater" },
-                      "temperatureDisplayUnits": { "const": "celsius" }
-                    },
-                    "required": [ "type", "temperatureDisplayUnits" ]
-                  },
-                  "then": {
-                    "required": [ "heatingThresholdCelsius" ]
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "type": { "const": "cooler" },
-                      "temperatureDisplayUnits": { "const": "celsius" }
-                    },
-                    "required": [ "type", "temperatureDisplayUnits" ]
-                  },
-                  "then": {
-                    "required": [ "coolingThresholdCelsius" ]
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "type": { "const": "auto" },
-                      "temperatureDisplayUnits": { "const": "celsius" }
-                    },
-                    "required": [ "type", "temperatureDisplayUnits" ]
-                  },
-                  "then": {
-                    "required": [ "heatingThresholdCelsius", "coolingThresholdCelsius" ]
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "type": { "const": "heater" },
-                      "temperatureDisplayUnits": { "const": "fahrenheit" }
-                    },
-                    "required": [ "type", "temperatureDisplayUnits" ]
-                  },
-                  "then": {
-                    "required": [ "heatingThresholdFahrenheit" ]
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "type": { "const": "cooler" },
-                      "temperatureDisplayUnits": { "const": "fahrenheit" }
-                    },
-                    "required": [ "type", "temperatureDisplayUnits" ]
-                  },
-                  "then": {
-                    "required": [ "coolingThresholdFahrenheit" ]
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "type": { "const": "auto" },
-                      "temperatureDisplayUnits": { "const": "fahrenheit" }
-                    },
-                    "required": [ "type", "temperatureDisplayUnits" ]
-                  },
-                  "then": {
-                    "required": [ "heatingThresholdFahrenheit", "coolingThresholdFahrenheit" ]
-                  }
-                }
-              ]
+              }
             },
             "humidifierDehumidifier": {
               "title": "Humidifier/Dehumidifier",
@@ -524,42 +437,7 @@
               },
               "condition": {
                 "functionBody": "return model.devices[arrayIndices].accessoryType === 'humidifierdehumidifier';"
-              },
-              "allOf": [
-                {
-                  "if": {
-                    "properties": {
-                      "type": { "const": "humidifier" }
-                    },
-                    "required": [ "type" ]
-                  },
-                  "then": {
-                    "required": [ "humidifierThreshold" ]
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "type": { "const": "dehumidifier" }
-                    },
-                    "required": [ "type" ]
-                  },
-                  "then": {
-                    "required": [ "dehumidifierThreshold" ]
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "type": { "const": "auto" }
-                    },
-                    "required": [ "type" ]
-                  },
-                  "then": {
-                    "required": [ "humidifierThreshold", "dehumidifierThreshold" ]
-                  }
-                }
-              ]
+              }
             },
             "lightbulb": {
               "title": "Lightbulb",
@@ -613,42 +491,7 @@
               },
               "condition": {
                 "functionBody": "return model.devices[arrayIndices].accessoryType === 'lightbulb';"
-              },
-              "allOf": [
-                {
-                  "if": {
-                    "properties": {
-                      "type": { "const": "white" }
-                    },
-                    "required": [ "type" ]
-                  },
-                  "then": {
-                    "required": [ "brightness" ]
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "type": { "const": "ambiance" }
-                    },
-                    "required": [ "type" ]
-                  },
-                  "then": {
-                    "required": [ "brightness", "colorTemperatureKelvin" ]
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "type": { "const": "color" }
-                    },
-                    "required": [ "type" ]
-                  },
-                  "then": {
-                    "required": [ "colorHex" ]
-                  }
-                }
-              ]
+              }
             },
             "lock": {
               "title": "Lock",
@@ -873,31 +716,7 @@
               },
               "condition": {
                 "functionBody": "return model.devices[arrayIndices].accessoryType === 'thermostat';"
-              },
-              "allOf": [
-                {
-                  "if": {
-                    "properties": {
-                      "temperatureDisplayUnits": { "const": "celsius" }
-                    },
-                    "required": [ "temperatureDisplayUnits" ]
-                  },
-                  "then": {
-                    "required": [ "heatingThresholdCelsius", "coolingThresholdCelsius" ]
-                  }
-                },
-                {
-                  "if": {
-                    "properties": {
-                      "temperatureDisplayUnits": { "const": "fahrenheit" }
-                    },
-                    "required": [ "temperatureDisplayUnits" ]
-                  },
-                  "then": {
-                    "required": [ "heatingThresholdFahrenheit", "coolingThresholdFahrenheit" ]
-                  }
-                }
-              ]
+              }
             },
             "valve": {
               "title": "Valve",
@@ -930,20 +749,7 @@
                         "functionBody": "return model.devices[arrayIndices].valve && model.devices[arrayIndices].valve.duration && model.devices[arrayIndices].valve.duration.minutes < 60;"
                       }
                     }
-                  },
-                  "allOf": [
-                    {
-                      "if": {
-                        "properties": {
-                          "minutes": { "maximum": 59 }
-                        },
-                        "required": [ "minutes" ]
-                      },
-                      "then": {
-                        "required": [ "seconds" ]
-                      }
-                    }
-                  ]
+                  }
                 }
               },
               "condition": {
@@ -1059,9 +865,6 @@
                       }
                     }
                   },
-                  "allOf": [
-                    { "$ref": "#/$defs/requireHoursMinutesSeconds" }
-                  ],
                   "condition": {
                     "functionBody": "return model.devices[arrayIndices].resetTimer.durationIsRandom !== true;"
                   }
@@ -1091,9 +894,6 @@
                       }
                     }
                   },
-                  "allOf": [
-                    { "$ref": "#/$defs/requireHoursMinutesSeconds" }
-                  ],
                   "condition": {
                     "functionBody": "return model.devices[arrayIndices].resetTimer && model.devices[arrayIndices].resetTimer.durationIsRandom === true;"
                   }
@@ -1123,9 +923,6 @@
                       }
                     }
                   },
-                  "allOf": [
-                    { "$ref": "#/$defs/requireHoursMinutesSeconds" }
-                  ],
                   "condition": {
                     "functionBody": "return model.devices[arrayIndices].resetTimer && model.devices[arrayIndices].resetTimer.durationIsRandom === true;"
                   }
@@ -1146,37 +943,8 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].switch && model.devices[arrayIndices].switch.hasResetTimer === true;"
-              },
-              "allOf": [
-                {
-                  "if": {
-                    "properties": {
-                      "durationIsRandom": { "const": true }
-                    },
-                    "required": [ "durationIsRandom" ]
-                  },
-                  "then": {
-                    "required": [ "durationRandomMin", "durationRandomMax" ],
-                    "properties": {
-                      "durationRandomMin": {
-                        "required": [ "days" ]
-                      },
-                      "durationRandomMax": {
-                        "required": [ "days" ]
-                      }
-                    }
-                  },
-                  "else": {
-                    "required": [ "duration" ],
-                    "properties": {
-                      "duration": {
-                        "required": [ "days" ]
-                      }
-                    }
-                  }
-                }
-              ]
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'switch' && model.devices[arrayIndices].switch && model.devices[arrayIndices].switch.hasResetTimer === true;"
+              }
             },
             "companionSensor": {
               "title": "Companion Sensor",
@@ -1203,7 +971,7 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].switch && model.devices[arrayIndices].switch.hasCompanionSensor === true;"
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'switch' && model.devices[arrayIndices].switch && model.devices[arrayIndices].switch.hasCompanionSensor === true;"
               }
             },
             "pingTrigger": {
@@ -1236,7 +1004,7 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'ping';"
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'sensor' && model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'ping';"
               }
             },
             "cronTrigger": {
@@ -1287,7 +1055,7 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'cron';"
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'sensor' && model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'cron';"
               }
             },
             "sunEventsTrigger": {
@@ -1336,7 +1104,7 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'sunevents';"
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'sensor' && model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'sunevents';"
               }
             },
             "webhookTrigger": {
@@ -1350,7 +1118,7 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'webhook';"
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'sensor' && model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'webhook';"
               }
             },
             "startupTrigger": {
@@ -1364,7 +1132,7 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'startup';"
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'sensor' && model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'startup';"
               }
             },
             "ikeaMatterStockTrigger": {
@@ -1413,7 +1181,7 @@
                 }
               },
               "condition": {
-                "functionBody": "return model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'ikeamatterstock';"
+                "functionBody": "return model.devices[arrayIndices].accessoryType === 'sensor' && model.devices[arrayIndices].sensor && model.devices[arrayIndices].sensor.trigger === 'ikeamatterstock';"
               }
             }
           },
@@ -1521,7 +1289,20 @@
                     "required": [ "lifespan" ],
                     "properties": {
                       "lifespan": {
-                        "required": [ "days" ]
+                        "required": [ "days" ],
+                        "allOf": [
+                          {
+                            "if": {
+                              "properties": {
+                                "days": { "maximum": 29 }
+                              },
+                              "required": [ "days" ]
+                            },
+                            "then": {
+                              "required": [ "hours", "minutes", "seconds" ]
+                            }
+                          }
+                        ]
                       }
                     }
                   }
@@ -1553,7 +1334,81 @@
                 "required": [ "heaterCooler" ],
                 "properties": {
                   "heaterCooler": {
-                    "required": [ "type", "temperatureDisplayUnits" ]
+                    "required": [ "type", "temperatureDisplayUnits" ],
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "type": { "const": "heater" },
+                            "temperatureDisplayUnits": { "const": "celsius" }
+                          },
+                          "required": [ "type", "temperatureDisplayUnits" ]
+                        },
+                        "then": {
+                          "required": [ "heatingThresholdCelsius" ]
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "type": { "const": "cooler" },
+                            "temperatureDisplayUnits": { "const": "celsius" }
+                          },
+                          "required": [ "type", "temperatureDisplayUnits" ]
+                        },
+                        "then": {
+                          "required": [ "coolingThresholdCelsius" ]
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "type": { "const": "auto" },
+                            "temperatureDisplayUnits": { "const": "celsius" }
+                          },
+                          "required": [ "type", "temperatureDisplayUnits" ]
+                        },
+                        "then": {
+                          "required": [ "heatingThresholdCelsius", "coolingThresholdCelsius" ]
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "type": { "const": "heater" },
+                            "temperatureDisplayUnits": { "const": "fahrenheit" }
+                          },
+                          "required": [ "type", "temperatureDisplayUnits" ]
+                        },
+                        "then": {
+                          "required": [ "heatingThresholdFahrenheit" ]
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "type": { "const": "cooler" },
+                            "temperatureDisplayUnits": { "const": "fahrenheit" }
+                          },
+                          "required": [ "type", "temperatureDisplayUnits" ]
+                        },
+                        "then": {
+                          "required": [ "coolingThresholdFahrenheit" ]
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "type": { "const": "auto" },
+                            "temperatureDisplayUnits": { "const": "fahrenheit" }
+                          },
+                          "required": [ "type", "temperatureDisplayUnits" ]
+                        },
+                        "then": {
+                          "required": [ "heatingThresholdFahrenheit", "coolingThresholdFahrenheit" ]
+                        }
+                      }
+                    ]
                   }
                 }
               }
@@ -1568,7 +1423,42 @@
                 "required": [ "humidifierDehumidifier" ],
                 "properties": {
                   "humidifierDehumidifier": {
-                    "required": [ "type" ]
+                    "required": [ "type" ],
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "type": { "const": "humidifier" }
+                          },
+                          "required": [ "type" ]
+                        },
+                        "then": {
+                          "required": [ "humidifierThreshold" ]
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "type": { "const": "dehumidifier" }
+                          },
+                          "required": [ "type" ]
+                        },
+                        "then": {
+                          "required": [ "dehumidifierThreshold" ]
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "type": { "const": "auto" }
+                          },
+                          "required": [ "type" ]
+                        },
+                        "then": {
+                          "required": [ "humidifierThreshold", "dehumidifierThreshold" ]
+                        }
+                      }
+                    ]
                   }
                 }
               }
@@ -1583,7 +1473,42 @@
                 "required": [ "lightbulb" ],
                 "properties": {
                   "lightbulb": {
-                    "required": [ "defaultState", "type" ]
+                    "required": [ "defaultState", "type" ],
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "type": { "const": "white" }
+                          },
+                          "required": [ "type" ]
+                        },
+                        "then": {
+                          "required": [ "brightness" ]
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "type": { "const": "ambiance" }
+                          },
+                          "required": [ "type" ]
+                        },
+                        "then": {
+                          "required": [ "brightness", "colorTemperatureKelvin" ]
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "type": { "const": "color" }
+                          },
+                          "required": [ "type" ]
+                        },
+                        "then": {
+                          "required": [ "colorHex" ]
+                        }
+                      }
+                    ]
                   }
                 }
               }
@@ -1673,7 +1598,31 @@
                 "required": [ "thermostat" ],
                 "properties": {
                   "thermostat": {
-                    "required": [ "temperatureDisplayUnits" ]
+                    "required": [ "temperatureDisplayUnits" ],
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "temperatureDisplayUnits": { "const": "celsius" }
+                          },
+                          "required": [ "temperatureDisplayUnits" ]
+                        },
+                        "then": {
+                          "required": [ "heatingThresholdCelsius", "coolingThresholdCelsius" ]
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "temperatureDisplayUnits": { "const": "fahrenheit" }
+                          },
+                          "required": [ "temperatureDisplayUnits" ]
+                        },
+                        "then": {
+                          "required": [ "heatingThresholdFahrenheit", "coolingThresholdFahrenheit" ]
+                        }
+                      }
+                    ]
                   }
                 }
               }
@@ -1691,7 +1640,20 @@
                     "required": [ "type", "duration" ],
                     "properties": {
                       "duration": {
-                        "required": [ "minutes" ]
+                        "required": [ "minutes" ],
+                        "allOf": [
+                          {
+                            "if": {
+                              "properties": {
+                                "minutes": { "maximum": 59 }
+                              },
+                              "required": [ "minutes" ]
+                            },
+                            "then": {
+                              "required": [ "seconds" ]
+                            }
+                          }
+                        ]
                       }
                     }
                   }
@@ -1752,7 +1714,7 @@
               "then": {
                 "required": [ "measurement" ],
                 "properties": {
-                  "sensor": {
+                  "measurement": {
                     "required": [ "type" ]
                   }
                 }
@@ -1761,6 +1723,7 @@
             {
               "if": {
                 "properties": {
+                  "accessoryType": { "const": "switch" },
                   "switch": {
                     "properties": {
                       "hasResetTimer": { "const": true }
@@ -1768,15 +1731,58 @@
                     "required": [ "hasResetTimer" ]
                   }
                 },
-                "required": [ "switch" ]
+                "required": [ "accessoryType", "switch" ]
               },
               "then": {
-                "required": [ "resetTimer" ]
+                "required": [ "resetTimer" ],
+                "properties": {
+                  "resetTimer": {
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "durationIsRandom": { "const": true }
+                          },
+                          "required": [ "durationIsRandom" ]
+                        },
+                        "then": {
+                          "required": [ "durationRandomMin", "durationRandomMax" ],
+                          "properties": {
+                            "durationRandomMin": {
+                              "required": [ "days" ],
+                              "allOf": [
+                                { "$ref": "#/$defs/requireHoursMinutesSeconds" }
+                              ]
+                            },
+                            "durationRandomMax": {
+                              "required": [ "days" ],
+                              "allOf": [
+                                { "$ref": "#/$defs/requireHoursMinutesSeconds" }
+                              ]
+                            }
+                          }
+                        },
+                        "else": {
+                          "required": [ "duration" ],
+                          "properties": {
+                            "duration": {
+                              "required": [ "days" ],
+                              "allOf": [
+                                { "$ref": "#/$defs/requireHoursMinutesSeconds" }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
               }
             },
             {
               "if": {
                 "properties": {
+                  "accessoryType": { "const": "switch" },
                   "switch": {
                     "properties": {
                       "hasCompanionSensor": { "const": true }
@@ -1784,7 +1790,7 @@
                     "required": [ "hasCompanionSensor" ]
                   }
                 },
-                "required": [ "switch" ]
+                "required": [ "accessoryType", "switch" ]
               },
               "then": {
                 "required": [ "companionSensor" ],
@@ -1798,6 +1804,7 @@
             {
               "if": {
                 "properties": {
+                  "accessoryType": { "const": "sensor" },
                   "sensor": {
                     "properties": {
                       "trigger": { "const": "ping" }
@@ -1805,7 +1812,7 @@
                     "required": [ "trigger" ]
                   }
                 },
-                "required": [ "sensor" ]
+                "required": [ "accessoryType", "sensor" ]
               },
               "then": {
                 "required": [ "pingTrigger" ],
@@ -1819,6 +1826,7 @@
             {
               "if": {
                 "properties": {
+                  "accessoryType": { "const": "sensor" },
                   "sensor": {
                     "properties": {
                       "trigger": { "const": "cron" }
@@ -1826,7 +1834,7 @@
                     "required": [ "trigger" ]
                   }
                 },
-                "required": [ "sensor" ]
+                "required": [ "accessoryType", "sensor" ]
               },
               "then": {
                 "required": [ "cronTrigger" ],
@@ -1840,6 +1848,7 @@
             {
               "if": {
                 "properties": {
+                  "accessoryType": { "const": "sensor" },
                   "sensor": {
                     "properties": {
                       "trigger": { "const": "sunevents" }
@@ -1847,7 +1856,7 @@
                     "required": [ "trigger" ]
                   }
                 },
-                "required": [ "sensor" ]
+                "required": [ "accessoryType", "sensor" ]
               },
               "then": {
                 "required": [ "sunEventsTrigger" ],
@@ -1861,6 +1870,7 @@
             {
               "if": {
                 "properties": {
+                  "accessoryType": { "const": "sensor" },
                   "sensor": {
                     "properties": {
                       "trigger": { "const": "ikeamatterstock" }
@@ -1868,7 +1878,7 @@
                     "required": [ "trigger" ]
                   }
                 },
-                "required": [ "sensor" ]
+                "required": [ "accessoryType", "sensor" ]
               },
               "then": {
                 "required": [ "ikeaMatterStockTrigger" ],

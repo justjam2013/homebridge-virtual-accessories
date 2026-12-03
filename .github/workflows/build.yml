@@ -23,6 +23,15 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Verify generated schemas
+        run: |
+          npm run generate-schemas
+          schema_changes=$(git status --porcelain --untracked-files=all -- schemas)
+          if [ -n "$schema_changes" ]; then
+            printf '%s\n' "$schema_changes"
+            exit 1
+          fi
+
       - name: Lint the project
         run: npm run lint
 
